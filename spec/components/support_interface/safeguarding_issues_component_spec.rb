@@ -61,7 +61,7 @@ RSpec.describe SupportInterface::SafeguardingIssuesComponent do
 
   context 'when the candidate has declared a previous teacher training' do
     let(:candidate) { create(:candidate) }
-    
+
     it 'displays a button to add another course' do
       application_form = create(
         :application_form,

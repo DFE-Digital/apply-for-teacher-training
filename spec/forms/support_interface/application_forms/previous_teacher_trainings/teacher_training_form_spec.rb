@@ -63,7 +63,7 @@ RSpec.describe SupportInterface::ApplicationForms::PreviousTeacherTrainings::Tea
           :previous_teacher_training,
           started_at: Time.zone.now,
           ended_at: 2.years.ago,
-          )
+        )
       end
 
       it 'is invalid' do

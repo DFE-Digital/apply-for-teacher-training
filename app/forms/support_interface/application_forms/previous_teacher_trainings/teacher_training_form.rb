@@ -5,7 +5,7 @@ module SupportInterface
         include ActiveModel::Model
         include DateValidationHelper
 
-        attr_accessor :provider_name, :start_date_month, :start_date_year, :end_date_month, :end_date_year, :details,
+        attr_accessor :provider_name, :start_date_day, :start_date_month, :start_date_year, :end_date_day, :end_date_month, :end_date_year, :details,
                       :audit_comment, :previous_teacher_training
 
         validates :provider_name, presence: true, length: { maximum: 100 }
