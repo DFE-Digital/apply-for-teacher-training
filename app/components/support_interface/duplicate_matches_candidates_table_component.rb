@@ -37,6 +37,10 @@ module SupportInterface
       end
     end
 
+    def editable?
+      helpers.current_support_user.can_edit_applications?
+    end
+
   private
 
     def account_status_for(candidate)
