@@ -70,8 +70,14 @@ RSpec.describe SupportInterface::DuplicateMatchesCandidatesTableComponent do
   end
   let(:duplicate_match) { create(:duplicate_match, last_name:, date_of_birth:, postcode:, candidates: [candidate_1, candidate_2]) }
   let(:one_login_auth_1) { create(:one_login_auth, candidate: candidate_1) }
+  let(:support_user) { create(:support_user, role: 'user_support') }
 
   before do
+    # rubocop:disable-next RSpec/AnyInstance
+    without_partial_double_verification do
+      allow_any_instance_of(ActionView::Base).to receive(:current_support_user).and_return(support_user)
+    end
+
     duplicate_match
     application_form_1
     application_form_2
@@ -171,7 +177,55 @@ RSpec.describe SupportInterface::DuplicateMatchesCandidatesTableComponent do
     end
   end
 
+  context 'when the support user can edit applications' do
+    %w[user_support technical_management].each do |role|
+      context "with the #{role} role" do
+        let(:support_user) { create(:support_user, role:) }
+
+        it 'renders the unlock buttons for each account and the unlock all button' do
+          result = render_inline(described_class.new(duplicate_match))
+
+          expect(result.css('form').count).to eq(3)
+          expect(buttons(result, 'Unlock account').count).to eq(2)
+          expect(buttons(result, 'Unlock all').count).to eq(1)
+          expect(result.text).not_to include('Change email address')
+        end
+      end
+    end
+  end
+
+  context 'when the support user cannot edit applications' do
+    %w[service_administration research_and_design].each do |role|
+      context "with the #{role} role" do
+        let(:support_user) { create(:support_user, role:) }
+        let(:candidate_2) { create(:candidate, created_at: 1.month.ago) }
+
+        it 'does not render any of the actions' do
+          result = render_inline(described_class.new(duplicate_match))
+
+          expect(result.css('form')).to be_empty
+          expect(result.text).not_to include('Change email address')
+          expect(result.text).not_to include('Lock account')
+          expect(result.text).not_to include('Unlock account')
+          expect(result.text).not_to include('Unlock all')
+        end
+
+        it 'still renders the candidate details' do
+          result = render_inline(described_class.new(duplicate_match))
+
+          expect(result.text).to include(candidate_1.email_address)
+          expect(result.text).to include(candidate_2.email_address)
+          expect(result.text).to include('Actions')
+        end
+      end
+    end
+  end
+
 private
+
+  def buttons(result, text)
+    result.css('button').select { |button| button.text.strip == text }
+  end
 
   def format_row(row)
     row.text.split("\n").map { |cell| cell.gsub("\n", '').strip }.compact_blank
