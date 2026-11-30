@@ -12,6 +12,10 @@ SERVICE_SHORT=att
 SERVICE_NAME=apply
 DB_TOOLS_POD_NAME=apply-$(CONFIG)-postgres-db-tools-pod
 NAMESPACE = $(shell jq -r '.namespace' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)
+TF_VARS_FILE = terraform/aks/workspace_variables/$(CONFIG).tfvars.json
+DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
+DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
+BACKUP_STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
 
 define copy_to_host
 	## Obtains the results folder from within the stopped container and copies it to the local file system on the agent.
@@ -118,19 +122,24 @@ pt_review: test-cluster
 	$(eval export TF_VAR_namespace=$(NAMESPACE))
 	$(if $(FD), $(eval export TF_VAR_gov_uk_host_names=["$(PR_NUMBER).apply-for-teacher-training.service.gov.uk","$(PR_NUMBER).apply-for-teacher-training.education.gov.uk"]))
 
-qa: test-cluster
+.PHONY: qa
+qa: test-cluster ## load and set QA variables
 	$(eval include global_config/qa.sh)
 
+.PHONY: staging
 staging: test-cluster
 	$(eval include global_config/staging.sh)
 
+.PHONY: sandbox
 sandbox: production-cluster
 	$(eval include global_config/sandbox.sh)
 
+.PHONY: production
 production: production-cluster
 	$(if $(or ${SKIP_CONFIRM}, ${CONFIRM_PRODUCTION}), , $(error Missing CONFIRM_PRODUCTION=yes))
 	$(eval include global_config/production.sh)
 
+.PHONY: ci
 ci:
 	$(eval export AUTO_APPROVE=-auto-approve)
 	$(eval export NO_IMAGE_TAG_DEFAULT=true)
@@ -453,9 +462,9 @@ aks_db_job_set_common_vars: get-cluster-credentials
 	$(eval STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
 	$(eval CONTAINER_NAME=database-backup)
 	$(eval SAS_VALID_HOURS=2)
-	$(eval TODAY=$(shell date +"%F_%H%M%S"))	
+	$(eval TODAY=$(shell date +"%F_%H%M%S"))
 	$(eval EXPIRY=$(shell python3 -c 'from datetime import datetime,timedelta,timezone; print((datetime.now(timezone.utc)+timedelta(hours=$(SAS_VALID_HOURS))).strftime("%Y-%m-%dT%H:%MZ"))'))
-	
+
 
 	$(eval SECRET_REF_NAME=$(shell \
 		kubectl get deployment $(DEPLOYMENT_NAME) \
@@ -544,3 +553,18 @@ aks_db_job_check_single_pod:
 		echo "  make aks_db_job_cleanup"; \
 		exit 1; \
 	fi
+
+##############################################################################
+# Export parameters to be used by Postgres tools actions
+##############################################################################
+
+.PHONY: postgres-tools-action-inputs
+postgres-tools-action-inputs: set-azure-account ## Print resource names for the PostgreSQL tools action
+	@set -eu; \
+	printf 'cluster_name=%s\n' "${CLUSTER_NAME}"; \
+	printf 'cluster_rg=%s\n' "${CLUSTER_RESOURCE_GROUP_NAME}"; \
+	printf 'namespace=%s\n' "${NAMESPACE}"; \
+	printf 'storage_account_name=%s\n' "${BACKUP_STORAGE_ACCOUNT_NAME}"; \
+	printf 'deployment_name=%s\n' "${DEPLOYMENT_NAME}"; \
+	printf 'db_tools_pod_name=%s\n' "${DB_TOOLS_POD_NAME}"; \
+	printf 'container_name=database-backup\n'
