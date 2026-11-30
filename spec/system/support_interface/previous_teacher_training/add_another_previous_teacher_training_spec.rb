@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe 'Add another previous teacher training' do
   include DfESignInHelpers
+  include DfE::Bigquery::TestHelper
+
+  before do
+    stub_bigquery_non_disclosure_trainee_withdrawals_request
+  end
 
   scenario 'Support user adds another previous teacher training' do
     given_i_am_a_support_user

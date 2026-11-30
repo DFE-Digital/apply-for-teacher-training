@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe 'Edit a previous teacher training to not started' do
   include DfESignInHelpers
+  include DfE::Bigquery::TestHelper
+
+  before do
+    stub_bigquery_non_disclosure_trainee_withdrawals_request
+  end
 
   scenario 'Support user changes a previous teacher training to not started' do
     given_i_am_a_support_user
