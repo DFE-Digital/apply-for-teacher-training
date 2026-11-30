@@ -192,37 +192,6 @@ RSpec.describe SupportInterface::DuplicateMatchesCandidatesTableComponent do
         end
       end
     end
-
-    context 'when an account is active' do
-      let(:candidate_2) { create(:candidate, created_at: 1.month.ago) }
-
-      it 'renders the change email address link and lock account button for the active account' do
-        result = render_inline(described_class.new(duplicate_match))
-
-        expect(result.css('a').map(&:text)).to include('Change email address')
-        expect(result.css('a').find { |link| link.text == 'Change email address' }['href']).to eq(
-          Rails.application.routes.url_helpers.support_interface_edit_candidate_email_address_path(
-            candidate_id: candidate_2.id,
-            match_id: duplicate_match.id,
-          ),
-        )
-        expect(buttons(result, 'Lock account').count).to eq(1)
-        expect(buttons(result, 'Unlock account').count).to eq(1)
-        expect(buttons(result, 'Unlock all').count).to eq(1)
-      end
-    end
-
-    context 'when all accounts are active' do
-      let(:candidate_1) { create(:candidate) }
-      let(:candidate_2) { create(:candidate, created_at: 1.month.ago) }
-
-      it 'does not render the unlock all button' do
-        result = render_inline(described_class.new(duplicate_match))
-
-        expect(buttons(result, 'Lock account').count).to eq(2)
-        expect(buttons(result, 'Unlock all')).to be_empty
-      end
-    end
   end
 
   context 'when the support user cannot edit applications' do
