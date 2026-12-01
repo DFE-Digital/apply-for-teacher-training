@@ -16,6 +16,12 @@ TF_VARS_FILE = terraform/aks/workspace_variables/$(CONFIG).tfvars.json
 DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
 DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
 BACKUP_STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
+# Update this immutable pin when adopting a new github-actions/postgres-tools revision.
+POSTGRES_TOOLS_REF ?= 7b17a3f4252f8205a6f3fc14c1eeb8a0a9a26fdd
+POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
+POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools-$(POSTGRES_TOOLS_REF)
+POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/scripts
+export POSTGRES_TOOLS_REF POSTGRES_TOOLS_REPOSITORY POSTGRES_TOOLS_CACHE_DIR POSTGRES_TOOLS_SCRIPTS_DIR
 
 define copy_to_host
 	## Obtains the results folder from within the stopped container and copies it to the local file system on the agent.
@@ -25,7 +31,7 @@ endef
 
 .PHONY: help
 help: ## Show this help
-	@grep -E '^[a-zA-Z\.\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_\.\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: build
 build: ## Create a new image
@@ -386,6 +392,29 @@ RESTORE_SAS_PERMISSIONS=r
 INTERACTIVE_SAS_PERMISSIONS=rl
 BACKUP_SAS_PERMISSIONS=cw
 
+.PHONY: postgres-tools-fetch
+postgres-tools-fetch:
+	@set -eu; \
+	case "$$POSTGRES_TOOLS_REF" in *[!0-9a-f]*|'') echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1 ;; esac; \
+	[ "$${#POSTGRES_TOOLS_REF}" -eq 40 ] || { echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1; }; \
+	if [ -e "$$POSTGRES_TOOLS_CACHE_DIR" ] && [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
+		echo "PostgreSQL tools cache exists but is not a git checkout: $$POSTGRES_TOOLS_CACHE_DIR" >&2; exit 1; \
+	fi; \
+	if [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
+		git clone --no-checkout --filter=blob:none --depth=1 "$$POSTGRES_TOOLS_REPOSITORY" "$$POSTGRES_TOOLS_CACHE_DIR"; \
+	fi; \
+	current_ref=$$(git -C "$$POSTGRES_TOOLS_CACHE_DIR" rev-parse HEAD 2>/dev/null || true); \
+	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ]; then \
+		git -C "$$POSTGRES_TOOLS_CACHE_DIR" fetch --depth=1 origin "$$POSTGRES_TOOLS_REF"; \
+	fi; \
+	if [ "$$current_ref" != "$$POSTGRES_TOOLS_REF" ] || [ ! -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/db-backup.sh" ]; then \
+		git -C "$$POSTGRES_TOOLS_CACHE_DIR" checkout --detach "$$POSTGRES_TOOLS_REF"; \
+	fi; \
+	for script in common.sh cleanup-db-tools-pod.sh create-backup-secret.sh create-db-tools-pod.sh db-backup.sh db-list-backups.sh db-restore.sh db-restore-custom-target.sh; do \
+		test -f "$$POSTGRES_TOOLS_SCRIPTS_DIR/$$script" || { echo "Missing PostgreSQL tools script in the pinned revision: $$script" >&2; exit 1; }; \
+	done; \
+	test -f "$$POSTGRES_TOOLS_CACHE_DIR/postgres-tools/templates/db-pod.yaml.tpl" || { echo "PostgreSQL tools pod template is missing from the pinned revision" >&2; exit 1; }
+
 .PHONY: \
 	aks_db_job_backup \
 	aks_db_job_list_backups \
@@ -395,43 +424,33 @@ BACKUP_SAS_PERMISSIONS=cw
 	aks_db_job_interactive_join \
 	aks_db_job_cleanup
 
-aks_db_job_backup: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_backup \
-	aks_db_job_create_pod
+.NOTPARALLEL: aks_db_job_backup aks_db_job_list_backups aks_db_job_restore aks_db_job_restore_custom aks_db_job_interactive_new
+
+aks_db_job_backup: aks_db_job_check_single_pod aks_db_job_prepare_backup aks_db_job_create_pod ## Back up the configured PostgreSQL database
 	@NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
 	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-backup.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-backup.sh"
 
-aks_db_job_list_backups: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_interactive \
-	aks_db_job_create_pod
+aks_db_job_list_backups: aks_db_job_check_single_pod aks_db_job_prepare_interactive aks_db_job_create_pod ## List available PostgreSQL backups
 	@NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
 	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-list-backups.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-list-backups.sh"
 
-aks_db_job_restore: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_restore \
-	aks_db_job_create_pod
-		@NAMESPACE="$(NAMESPACE)" \
-		DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-		CLEANUP_DB_TOOLS_POD=true \
-		./scripts/db-restore.sh
+aks_db_job_restore: aks_db_job_check_single_pod aks_db_job_prepare_restore aks_db_job_create_pod ## Restore a backup to the configured PostgreSQL database
+	@NAMESPACE="$(NAMESPACE)" \
+	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
+	CLEANUP_DB_TOOLS_POD=true \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-restore.sh"
 
-aks_db_job_restore_custom: \
-    aks_db_job_check_single_pod \
-    aks_db_job_prepare_restore \
-    aks_db_job_create_pod
+aks_db_job_restore_custom: aks_db_job_check_single_pod aks_db_job_prepare_restore aks_db_job_create_pod ## Restore a backup to a custom PostgreSQL database
 	@NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
 	DESTINATION_SERVER="$(DESTINATION_SERVER)" \
 	DESTINATION_DATABASE="$(DESTINATION_DATABASE)" \
 	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-restore-custom-target.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/db-restore-custom-target.sh"
 
 aks_db_job_interactive_new: \
 	aks_db_job_check_single_pod \
@@ -445,10 +464,10 @@ aks_db_job_interactive_join:
 		$(DB_TOOLS_POD_NAME) \
 		-- /bin/bash
 
-aks_db_job_cleanup:
+aks_db_job_cleanup: postgres-tools-fetch
 	@NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	./scripts/cleanup-db-tools-pod.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/cleanup-db-tools-pod.sh"
 
 ##############################################################################
 # Common configuration
@@ -456,7 +475,7 @@ aks_db_job_cleanup:
 # date function differs mac to linux, so using python3 to get UTC time in ISO format
 ##############################################################################
 
-aks_db_job_set_common_vars: get-cluster-credentials
+aks_db_job_set_common_vars: get-cluster-credentials postgres-tools-fetch
 	$(eval DSUFFIX=$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-$(CONFIG)))
 	$(eval DEPLOYMENT_NAME=${SERVICE_NAME}${DSUFFIX})
 	$(eval STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
@@ -465,12 +484,6 @@ aks_db_job_set_common_vars: get-cluster-credentials
 	$(eval TODAY=$(shell date +"%F_%H%M%S"))
 	$(eval EXPIRY=$(shell python3 -c 'from datetime import datetime,timedelta,timezone; print((datetime.now(timezone.utc)+timedelta(hours=$(SAS_VALID_HOURS))).strftime("%Y-%m-%dT%H:%MZ"))'))
 
-
-	$(eval SECRET_REF_NAME=$(shell \
-		kubectl get deployment $(DEPLOYMENT_NAME) \
-		-n $(NAMESPACE) \
-		-o json | \
-		jq -r '.spec.template.spec.containers[].envFrom[]?.secretRef?.name // empty'))
 
 	$(call debug,Namespace: $(NAMESPACE))
 	$(call debug,Deployment: $(DEPLOYMENT_NAME))
@@ -491,7 +504,7 @@ aks_db_job_prepare_backup: aks_db_job_set_common_vars
 	EXPIRY="$(EXPIRY)" \
 	BLOB_URL="$(BLOB_URL)" \
 	SAS_PERMISSIONS="$(BACKUP_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
 
 ##############################################################################
 # Restore
@@ -509,7 +522,7 @@ aks_db_job_prepare_restore: aks_db_job_set_common_vars
 	EXPIRY="$(EXPIRY)" \
 	BLOB_URL="$(BLOB_URL)" \
 	SAS_PERMISSIONS="$(RESTORE_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
 
 ##############################################################################
 # Interactive
@@ -524,21 +537,24 @@ aks_db_job_prepare_interactive: aks_db_job_set_common_vars
 	EXPIRY="$(EXPIRY)" \
 	BLOB_URL="$(BLOB_URL)" \
 	SAS_PERMISSIONS="$(INTERACTIVE_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-backup-secret.sh"
 
 ##############################################################################
 # Pod creation
 ##############################################################################
 
-aks_db_job_create_pod:
+aks_db_job_create_pod: postgres-tools-fetch
 
-	$(if $(SECRET_REF_NAME),,$(error Missing SECRET_REF_NAME))
 	$(if $(DB_TOOLS_POD_NAME),,$(error Missing DB_TOOLS_POD_NAME))
 
-	@SECRET_REF_NAME="$(SECRET_REF_NAME)" \
+	@set -euo pipefail; \
+	secret_ref_name=$$(kubectl get deployment "$(DEPLOYMENT_NAME)" -n "$(NAMESPACE)" -o json | jq -er '.spec.template.spec.containers[].envFrom[]?.secretRef?.name // empty' | head -1); \
+	if [ -z "$$secret_ref_name" ]; then echo "Unable to determine SECRET_REF_NAME for $(DEPLOYMENT_NAME)" >&2; exit 1; fi; \
+	SECRET_REF_NAME="$$secret_ref_name" \
 	NAMESPACE="$(NAMESPACE)" \
 	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	./scripts/create-db-tools-pod.sh
+	TEMPLATE_FILE="$(CURDIR)/db-pod/db-pod.yaml.tpl" \
+	bash "$(POSTGRES_TOOLS_SCRIPTS_DIR)/create-db-tools-pod.sh"
 
 ##############################################################################
 # Safety checks
