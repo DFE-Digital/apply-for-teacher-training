@@ -79,10 +79,10 @@ module SupportInterface
 
       def set_back_link
         @back_link ||= if @previous_teacher_training.blank? || @previous_teacher_training.started_yes?
-          support_interface_application_form_path(@application_form)
-        else
-          support_interface_application_form_edit_declaration_previous_teacher_trainings_path(@application_form, @previous_teacher_training)
-        end
+                         support_interface_application_form_path(@application_form)
+                       else
+                         support_interface_application_form_edit_declaration_previous_teacher_trainings_path(@application_form, @previous_teacher_training)
+                       end
       end
 
       def set_application_form
