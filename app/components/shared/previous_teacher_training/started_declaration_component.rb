@@ -43,7 +43,7 @@ private
         application_form,
         published_previous_teacher_training,
       )
-    else
+    elsif current_user.is_a?(Candidate)
       edit_candidate_interface_previous_teacher_trainings_path(
         published_previous_teacher_training,
         return_to: 'review',
