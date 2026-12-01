@@ -269,7 +269,7 @@ namespace :candidate_interface, path: '/candidate' do
       end
     end
 
-    scope '/gcse/:subject', constraints: { subject: /(maths|english|science)/ } do
+    scope '/gcse/:subject', constraints: { subject: Regexp.union(ApplicationQualification::REQUIRED_GCSE_SUBJECTS) } do
       get '/' => 'gcse/type#new', as: :gcse_details_new_type
       post '/' => 'gcse/type#create'
       get '/edit' => 'gcse/type#edit', as: :gcse_details_edit_type
