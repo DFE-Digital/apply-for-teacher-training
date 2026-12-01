@@ -104,7 +104,7 @@ A token gives you access to applications for every course your provider is invol
 - the training provider
 - the accredited provider
 
-You only need one token for your organisation. For example, if you are an accredited provider, your token gives you access to applications for all the courses you accredit. You do not need a separate token for each training provider you work with.
+If you are an accredited provider, you only need one token to get applications for all the courses you accredit. You do not need a token for each training provider you work with.
 
 You can only generate a token if you have permission to. You should request this from the person at your organisation who manages permissions. Tokens that are not used will be revoked.
 
