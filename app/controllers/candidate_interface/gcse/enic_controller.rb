@@ -1,7 +1,7 @@
 module CandidateInterface
   class Gcse::EnicController < Gcse::InternationalBaseController
     before_action :set_back_path, :set_edit_back_path
-    skip_before_action :verify_edit_authorized_section, only: [:edit, :update]
+    skip_before_action :verify_edit_authorized_section, if: -> { !current_qualification.enic_reason_obtained? && action_name.in?(%w[edit update]) }
 
     def new
       @enic_form = GcseEnicSelectionForm.build_from_qualification(current_qualification)

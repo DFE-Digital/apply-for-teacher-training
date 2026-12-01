@@ -14,7 +14,7 @@ module CandidateInterface
     end
 
     def ignore_editable
-      return if @application_qualification.enic_reason_obtained?
+      return [] if @application_qualification.enic_reason_obtained?
 
       [t('application_form.gcse.enic_statement.review_label')]
     end
