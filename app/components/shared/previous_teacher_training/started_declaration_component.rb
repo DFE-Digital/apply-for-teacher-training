@@ -25,7 +25,7 @@ class PreviousTeacherTraining::StartedDeclarationComponent < ApplicationComponen
 private
 
   def change_action
-    return {} unless actions
+    return {} unless actions && change_link.present?
 
     {
       actions: [{
@@ -38,7 +38,7 @@ private
   end
 
   def change_link
-    if current_user.is_a?(SupportUser)
+    if current_user.is_a?(SupportUser) && SupportInterface::CandidatePolicy.new(current_user, candidate).edit?
       support_interface_application_form_edit_declaration_previous_teacher_trainings_path(
         application_form,
         published_previous_teacher_training,
@@ -61,5 +61,9 @@ private
 
   def published_previous_teacher_training
     @published_previous_teacher_training ||= @application_form.published_previous_teacher_trainings.sample
+  end
+
+  def candidate
+    @candidate ||= @application_form.candidate
   end
 end

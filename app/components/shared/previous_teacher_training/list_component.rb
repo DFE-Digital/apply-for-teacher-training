@@ -34,7 +34,7 @@ private
       card: {
         title: @previous_teacher_training.provider_name,
         heading_level:,
-        actions: if actions
+        actions: if actions && remove_link.present?
                    [
                      govuk_link_to(
                        t('previous_teacher_training.list_component.delete'),
@@ -52,7 +52,7 @@ private
   end
 
   def remove_link
-    if current_user.is_a?(SupportUser)
+    if current_user.is_a?(SupportUser) && SupportInterface::CandidatePolicy.new(current_user, candidate).destroy?
       support_interface_application_form_remove_teacher_training_previous_teacher_trainings_path(
         @previous_teacher_training.application_form,
         @previous_teacher_training,
@@ -70,7 +70,7 @@ private
   end
 
   def provider_name_action
-    return {} unless actions
+    return {} unless actions && change_link(attribute: :name).present?
 
     {
       actions: [{
@@ -83,12 +83,12 @@ private
   end
 
   def change_link(attribute:)
-    if current_user.is_a?(SupportUser)
+    if current_user.is_a?(SupportUser) && SupportInterface::CandidatePolicy.new(current_user, candidate).edit?
       support_interface_application_form_edit_teacher_training_previous_teacher_trainings_path(
         @previous_teacher_training.application_form,
         @previous_teacher_training,
       )
-    else
+    elsif current_user.is_a?(Candidate)
       case attribute
       when :name
         new_candidate_interface_previous_teacher_training_name_path(
@@ -119,7 +119,7 @@ private
   end
 
   def training_date_action
-    return {} unless actions
+    return {} unless actions && change_link(attribute: :dates).present?
 
     {
       actions: [{
@@ -139,7 +139,7 @@ private
   end
 
   def details_action
-    return {} unless actions
+    return {} unless actions && change_link(attribute: :details).present?
 
     {
       actions: [{
@@ -149,5 +149,9 @@ private
         visually_hidden_text: I18n.t('previous_teacher_training.list_component.change_details'),
       }],
     }
+  end
+
+  def candidate
+    @candidate ||= @previous_teacher_training.application_form.candidate
   end
 end

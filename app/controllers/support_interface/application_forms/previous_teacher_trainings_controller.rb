@@ -5,6 +5,7 @@ module SupportInterface
 
       before_action :set_application_form
       before_action :set_previous_teacher_training, except: %i[new_teacher_training create_teacher_training]
+      before_action :set_back_link, only: %i[new_teacher_training edit_teacher_training create_teacher_training update_teacher_training]
 
       def edit_declaration
         @form = SupportInterface::ApplicationForms::PreviousTeacherTrainings::DeclarationForm.new(@previous_teacher_training)
@@ -75,6 +76,14 @@ module SupportInterface
       end
 
     private
+
+      def set_back_link
+        @back_link ||= if @previous_teacher_training.blank? || @previous_teacher_training.started_yes?
+          support_interface_application_form_path(@application_form)
+        else
+          support_interface_application_form_edit_declaration_previous_teacher_trainings_path(@application_form, @previous_teacher_training)
+        end
+      end
 
       def set_application_form
         @application_form = ApplicationForm.find(params.expect(:application_form_id))
