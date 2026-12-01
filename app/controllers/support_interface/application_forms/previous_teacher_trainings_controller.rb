@@ -15,7 +15,7 @@ module SupportInterface
         @form.assign_attributes(update_declaration_params)
 
         if @form.save
-          flash[:success] = 'Previous teacher training updated'
+          flash[:success] = 'Previous teacher training updated' if @previous_teacher_training.started_no?
           redirect_to @form.next_path
         else
           render :edit_declaration
