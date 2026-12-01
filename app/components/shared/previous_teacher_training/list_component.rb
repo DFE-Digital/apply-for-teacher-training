@@ -57,7 +57,7 @@ private
         @previous_teacher_training.application_form,
         @previous_teacher_training,
       )
-    else
+    elsif current_user.is_a?(Candidate)
       remove_candidate_interface_previous_teacher_training_path(@previous_teacher_training)
     end
   end
