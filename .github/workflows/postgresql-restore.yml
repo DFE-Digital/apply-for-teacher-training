@@ -5,13 +5,7 @@ on:
     inputs:
       environment:
         required: true
-        default: qa
-        type: choice
-        options:
-          - qa
-          - staging
-          - sandbox
-          - production
+        type: environment
 
       restore-file:
         description: Backup file to restore
