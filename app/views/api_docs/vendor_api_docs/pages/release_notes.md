@@ -1,4 +1,13 @@
 
+## Test data generation — December 2026
+
+The Sandbox `/test-data/generate` endpoint documentation now includes two optional query params:
+
+- `next_cycle` generates test applications for courses in the next recruitment cycle
+- `received_state_only` generates test applications only in the `awaiting_provider_decision` state
+
+These are available in all API versions on the Sandbox only.
+
 ## v2.0 — October 2026
 
 - Pagination required
