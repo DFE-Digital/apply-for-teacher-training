@@ -72,13 +72,31 @@
 <h3 class="govuk-heading-m">Environments</h3>
 
 <p class="govuk-body">
-  We have a production environment and a sandbox environment.
-  When version <%= version %> is initially launched for testing, it will only be accessible
-  within the sandbox environment. Use the version value as specified in the following URL:
-  <%= govuk_link_to "https://sandbox.apply-for-teacher-training.service.gov.uk/api/v#{version}",
-  "https://sandbox.apply-for-teacher-training.service.gov.uk/api/v#{version}" %>.
-  Only after testing is complete, the production environment will automatically upgrade
-  to the latest minor version without the need to update the URL.
+  There are 2 environments: sandbox and production. Use these URLs for version <%= version %>.
+</p>
+
+<table class="govuk-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">API URLs for version <%= version %></caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Environment</th>
+      <th scope="col" class="govuk-table__header">URL</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <th scope="row" class="govuk-table__header">Sandbox (for testing)</th>
+      <td class="govuk-table__cell"><code>https://sandbox.apply-for-teacher-training.service.gov.uk/api/v<%= version %></code></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <th scope="row" class="govuk-table__header">Production</th>
+      <td class="govuk-table__cell"><code>https://www.apply-for-teacher-training.service.gov.uk/api/v<%= version %></code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="govuk-body">
+  New versions are available in sandbox first, so you can test them before they are released to production.
 </p>
 
 <h3 id="authentication" class="govuk-heading-m">Authentication</h3>
@@ -96,6 +114,10 @@
 <p class="govuk-body">
   Unauthenticated requests will receive an <%= govuk_link_to 'UnauthorizedResponse', '#unauthorizedresponse-object' %>
   with a <code>401</code> status code.
+</p>
+
+<p class="govuk-body">
+  Each token is linked to a single provider. It gives you access to applications for every course where that provider is the training provider or the accredited provider, so you only need one token for your organisation. <%= govuk_link_to 'Find out more about tokens', "#{api_docs_home_path}#authentication-and-authorisation" %>.
 </p>
 
 <h3 class="govuk-heading-m">Metadata</h3>
