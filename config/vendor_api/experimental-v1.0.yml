@@ -50,6 +50,23 @@ paths:
           schema:
             type: string
             default: false
+        - name: next_cycle
+          description:
+            Generate applications for courses in the next recruitment cycle. Please specify 'true', for example next_cycle=true.
+            Takes precedence over previous_cycle if both are specified.
+            The application will have a 'pending_conditions' or 'awaiting_provider_decision' state.
+          in: query
+          schema:
+            type: string
+            default: false
+        - name: received_state_only
+          description:
+            Only generate applications in the 'awaiting_provider_decision' state, which providers see as received applications.
+            Can be combined with previous_cycle or next_cycle. Please specify 'true', for example received_state_only=true.
+          in: query
+          schema:
+            type: string
+            default: false
       responses:
         "200":
           "$ref": "#/components/responses/OK"
