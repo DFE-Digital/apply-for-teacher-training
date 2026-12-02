@@ -15,7 +15,7 @@ module CandidateInterface
     end
 
     def current_qualification
-      @current_qualification ||= current_application.qualification_in_subject(:gcse, @subject)
+      @current_qualification ||= current_application.qualification_in_subject(:gcse, @subject || subject_param)
     end
 
     def set_institution_country

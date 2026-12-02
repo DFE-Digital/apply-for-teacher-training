@@ -265,6 +265,29 @@ RSpec.describe CandidateInterface::GcseInternationalEquivalentReviewComponent do
 
         expect(result.css('.govuk-summary-list__key').text).not_to include('UK ENIC reference number')
       end
+
+      context 'when the component is not editable' do
+        it 'shows a link allowing candidates to change their enic_reason' do
+          application_form = build(:application_form)
+          application_qualification = build(
+            :application_qualification,
+            application_form:,
+            qualification_type: 'non_uk',
+            non_uk_qualification_type: 'KCSE',
+            level: 'gcse',
+            subject: 'maths',
+            grade: 'D7',
+            institution_country: 'Kenya',
+            enic_reference: nil,
+            enic_reason: reason,
+            comparable_uk_qualification: nil,
+          )
+
+          result = render_inline(described_class.new(application_form:, application_qualification:, subject: 'maths', editable: false))
+
+          expect(result).to have_link('Change', href: candidate_interface_gcse_details_edit_enic_path(subject: 'maths', 'return-to': 'application-review'))
+        end
+      end
     end
 
     it 'displays the enic_statement row and shows the enic_reference when obtained' do
@@ -289,6 +312,31 @@ RSpec.describe CandidateInterface::GcseInternationalEquivalentReviewComponent do
       expect(result.css('.govuk-summary-list__key')[4].text).to include('Do you have a UK ENIC statement of comparability?')
       expect(result.css('.govuk-summary-list__value')[4].text).to include('Yes, I have a statement of comparability')
       expect(result.css('.govuk-summary-list__key')[5].text).to include('UK ENIC reference number')
+    end
+
+    context 'when the component is not editable' do
+      it 'does not show a link allowing candidates to change their enic_reason' do
+        application_form = build(:application_form)
+        application_qualification = build(
+          :application_qualification,
+          application_form:,
+          qualification_type: 'non_uk',
+          non_uk_qualification_type: 'KCSE',
+          level: 'gcse',
+          subject: 'english',
+          grade: 'D7',
+          institution_country: 'Kenya',
+          enic_reference: nil,
+          enic_reason: 'obtained',
+          comparable_uk_qualification: nil,
+        )
+
+        result = render_inline(
+          described_class.new(application_form:, application_qualification:, subject: 'maths', editable: false),
+        )
+
+        expect(result).to have_no_link('Change', href: candidate_interface_gcse_details_edit_enic_path(subject: 'maths', 'return-to': 'application-review'))
+      end
     end
 
     it 'displays the evidence row and no enic rows when evidence is provided' do

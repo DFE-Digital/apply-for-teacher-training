@@ -1,5 +1,7 @@
 module CandidateInterface
   class Gcse::StatementComparabilityController < Gcse::InternationalBaseController
+    skip_before_action :verify_edit_authorized_section, if: -> { current_qualification.enic_reference.blank? && action_name.in?(%w[edit update]) }
+
     def new
       @enic_form = GcseEnicForm.build_from_qualification(current_qualification)
       @form_path = x_gcse_new_statement_comparability_path(@subject)
