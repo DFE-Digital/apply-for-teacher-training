@@ -11,6 +11,9 @@ COVERAGE_RESULT_PATH=/app/coverage
 SERVICE_SHORT=att
 SERVICE_NAME=apply
 NAMESPACE = $(shell jq -r '.namespace' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)
+##############################################################################
+# Postgres tools variable definitions
+##############################################################################
 DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
 DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
 # Should we look this up from state? Need to account for 1st use if we do that.
@@ -21,6 +24,8 @@ POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
 POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools-$(POSTGRES_TOOLS_REF)
 POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/scripts
 export POSTGRES_TOOLS_REF POSTGRES_TOOLS_REPOSITORY POSTGRES_TOOLS_CACHE_DIR POSTGRES_TOOLS_SCRIPTS_DIR
+##############################################################################
+
 
 define copy_to_host
 	## Obtains the results folder from within the stopped container and copies it to the local file system on the agent.
