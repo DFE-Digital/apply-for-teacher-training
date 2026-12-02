@@ -1,5 +1,5 @@
 <% @degrees.each do |degree| %>
-  <%= render(SummaryCardComponent.new(rows: degree_rows(degree), editable: @editable)) do %>
+  <%= render(SummaryCardComponent.new(rows: degree_rows(degree), editable: @editable, ignore_editable: ignore_editable_for_degree(degree))) do %>
     <%= render(SummaryCardHeaderComponent.new(title: title(degree), heading_level: @heading_level)) do %>
       <% if deletable? %>
         <div class="app-summary-card__actions">

@@ -2,6 +2,7 @@ module CandidateInterface
   module Degrees
     class BaseController < SectionController
       before_action :render_application_feedback_component
+      skip_before_action :verify_edit_authorized_section, if: -> { current_degree&.predicted_grade? }
 
       def edit
         @form = Degrees::BaseForm.from_application_qualification(degree_store, current_application.application_qualifications.find(params.expect(:id)))
@@ -15,7 +16,14 @@ module CandidateInterface
       end
 
       def current_degree
-        current_application.application_qualifications.degrees.find_by(id: params[:id])
+        @current_degree ||= begin
+          current_application_degrees = current_application.application_qualifications.degrees
+          if params[:id].present?
+            current_application_degrees.find_by(id: params[:id])
+          else
+            current_application_degrees.find_by(id: JSON.parse(degree_store.read)['id'])
+          end
+        end
       end
       helper_method :current_degree
 

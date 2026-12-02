@@ -11,6 +11,8 @@ module CandidateInterface
     end
 
     def next_step
+      return :grade if completed_status_changed?
+
       if reviewing_and_unchanged_country?
         :award_year
       elsif phd?

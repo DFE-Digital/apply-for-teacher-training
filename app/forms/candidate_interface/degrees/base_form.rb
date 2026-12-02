@@ -26,6 +26,10 @@ module CandidateInterface
       reviewing? && existing_degree&.institution_country == country
     end
 
+    def completed_status_changed?
+      reviewing? && existing_degree&.completed? != (completed == 'Yes')
+    end
+
     def reviewing?
       id.present?
     end
