@@ -170,7 +170,7 @@ private
         end
       end
 
-      application_choices = @application_form.application_choices
+      application_choices = @application_form.application_choices.order(:id)
 
       if states == [:cancelled]
         # The canceled state doesn't exist anymore in the current system,
