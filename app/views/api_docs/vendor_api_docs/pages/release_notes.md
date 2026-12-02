@@ -11,6 +11,8 @@ Use the `per_page` parameter to specify how many applications to return per page
 
 This is the only breaking change coming with v2.0.
 
+Earlier versions of the API will be retired in April 2027. You must upgrade to version 2.0 before then.
+
 ## v1.8 — May 2026
 
 Some further changes were added to this version and all previous versions in May 2026. These changes reflect data candidates will start supplying in the 2026-27 recruitment cycle.
