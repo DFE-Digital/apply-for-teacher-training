@@ -10,14 +10,13 @@ INTEGRATION_TEST_PATTERN=spec/{system,requests}/**/*_spec.rb
 COVERAGE_RESULT_PATH=/app/coverage
 SERVICE_SHORT=att
 SERVICE_NAME=apply
-DB_TOOLS_POD_NAME=apply-$(CONFIG)-postgres-db-tools-pod
 NAMESPACE = $(shell jq -r '.namespace' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)
-TF_VARS_FILE = terraform/aks/workspace_variables/$(CONFIG).tfvars.json
 DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
 DB_TOOLS_POD_NAME=${DEPLOYMENT_NAME}-postgres-db-tools-pod
+# Should we look this up from state? Need to account for 1st use if we do that.
 BACKUP_STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa
-# Update this immutable pin when adopting a new github-actions/postgres-tools revision.
-POSTGRES_TOOLS_REF ?= 7b17a3f4252f8205a6f3fc14c1eeb8a0a9a26fdd
+# We could (and should?) use a release version or tag or commit SHA for the postgres-tools scripts, but for now we will just use master.
+POSTGRES_TOOLS_REF ?= master
 POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
 POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools-$(POSTGRES_TOOLS_REF)
 POSTGRES_TOOLS_SCRIPTS_DIR = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/scripts
@@ -395,8 +394,6 @@ BACKUP_SAS_PERMISSIONS=cw
 .PHONY: postgres-tools-fetch
 postgres-tools-fetch:
 	@set -eu; \
-	case "$$POSTGRES_TOOLS_REF" in *[!0-9a-f]*|'') echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1 ;; esac; \
-	[ "$${#POSTGRES_TOOLS_REF}" -eq 40 ] || { echo "POSTGRES_TOOLS_REF must be a full 40-character commit SHA" >&2; exit 1; }; \
 	if [ -e "$$POSTGRES_TOOLS_CACHE_DIR" ] && [ ! -d "$$POSTGRES_TOOLS_CACHE_DIR/.git" ]; then \
 		echo "PostgreSQL tools cache exists but is not a git checkout: $$POSTGRES_TOOLS_CACHE_DIR" >&2; exit 1; \
 	fi; \
