@@ -10,7 +10,7 @@
         <% else %>
           <%= render CandidateInterface::ReferenceStatusesComponent.new(reference: reference) %>
         <% end %>
-        <div class="app-task-list__task-name">
+        <div class="app-task-list__task-name" data-clarity-mask="True">
           <%= govuk_link_to reference.name, candidate_interface_application_offer_dashboard_reference_path(reference.id) %>
 
           <% unless reference_condition_met? %>
