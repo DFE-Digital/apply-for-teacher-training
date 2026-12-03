@@ -316,5 +316,11 @@ module CandidateInterface
     def uk?(degree)
       !degree.international?
     end
+
+    def ignore_editable_for_degree(degree)
+      return [] if @editable || !degree.predicted_grade?
+
+      [t('application_form.degree.completion_status.review_label')]
+    end
   end
 end

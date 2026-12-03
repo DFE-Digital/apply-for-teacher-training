@@ -48,6 +48,21 @@ RSpec.describe CandidateInterface::Degrees::CompletedForm do
   end
 
   describe 'next_step' do
+    context 'reviewing, completed status has changed and the application has been submitted' do
+      let(:application_form) { create(:completed_application_form) }
+      let(:degree_params) do
+        {
+          id: create(:degree_qualification, application_form:, institution_country: 'GB', predicted_grade: true),
+          country: 'GB',
+          completed: 'Yes',
+        }
+      end
+
+      it 'returns grade' do
+        expect(completed_form.next_step).to eq(:grade)
+      end
+    end
+
     context 'reviewing, unchanged country' do
       let(:degree_params) do
         {

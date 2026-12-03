@@ -614,6 +614,32 @@ RSpec.describe CandidateInterface::DegreeReviewComponent, type: :component do
     end
   end
 
+  context 'when the degree is not editable and the grade is predicted' do
+    before do
+      allow(application_form).to receive(:application_qualifications).and_return(
+        ActiveRecordRelationStub.new(ApplicationQualification, [degree2], scopes: [:degrees]),
+      )
+    end
+
+    it 'renders a link to change the completed status of the degree' do
+      result = render_inline(described_class.new(application_form:, editable: false))
+
+      expect(result.text).to have_text(
+        "Change completion status for #{degree2.qualification_type}, #{degree2.subject}, #{degree2.institution_name}, #{degree2.award_year}",
+      )
+    end
+  end
+
+  context 'when the degree is not editable and the grade is not predicted' do
+    it 'renders a link to change the completed status of the degree' do
+      result = render_inline(described_class.new(application_form:, editable: false))
+
+      expect(result.text).to have_no_text(
+        "Change completion status for #{degree1.qualification_type}, #{degree1.subject}, #{degree1.institution_name}, #{degree1.award_year}",
+      )
+    end
+  end
+
   context 'degree is a uk degree type' do
     let(:degree1) do
       build_stubbed(

@@ -20,6 +20,10 @@ module CandidateInterface
 
     private
 
+      def editable_predicted_grade?
+        current_degree&.predicted_grade?
+      end
+
       def grade_params
         return {} if params[:candidate_interface_degree_form].blank?
 
