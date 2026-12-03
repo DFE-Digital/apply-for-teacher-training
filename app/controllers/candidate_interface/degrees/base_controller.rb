@@ -2,7 +2,7 @@ module CandidateInterface
   module Degrees
     class BaseController < SectionController
       before_action :render_application_feedback_component
-      skip_before_action :verify_edit_authorized_section, if: -> { current_degree_predicted_grade? }
+      skip_before_action :verify_edit_authorized_section, if: -> { editable_predicted_grade? }
 
       def edit
         @form = Degrees::BaseForm.from_application_qualification(degree_store, current_application.application_qualifications.find(params.expect(:id)))
@@ -42,8 +42,9 @@ module CandidateInterface
 
     private
 
-      def current_degree_predicted_grade?
-        current_degree&.predicted_grade?
+      def editable_predicted_grade?
+        current_degree&.predicted_grade? &&
+          (params[:step].in?(['completed', 'grade']))
       end
 
       def below_required_for_draft_applications?
