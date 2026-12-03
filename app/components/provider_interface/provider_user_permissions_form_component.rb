@@ -25,8 +25,9 @@ module ProviderInterface
     end
 
     def caption_text
-      prefix = user_name || 'Add user'
-      "#{prefix} - #{provider.name}"
+      return "Add user - #{provider.name}" if user_name.blank?
+
+      safe_join([tag.span(user_name, data: { 'clarity-mask': 'True' }), " - #{provider.name}"])
     end
 
     def form_caption
