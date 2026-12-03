@@ -1,5 +1,5 @@
 module ProviderInterface
-  class ProviderInterface::TestApplicationsController < ProviderInterfaceController
+  class TestApplicationsController < ProviderInterfaceController
     before_action :check_this_is_sandbox
 
     DEFAULT_APPLICATION_COUNT = 100
