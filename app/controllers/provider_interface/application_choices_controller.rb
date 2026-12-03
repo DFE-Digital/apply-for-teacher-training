@@ -16,6 +16,7 @@ module ProviderInterface
         provider_user: current_provider_user,
         state_store: StateStores::RailsCacheStore.new(key: state_store_key),
       )
+      @open_courses = Course.where(provider: available_providers).current_cycle.open.any?
 
       application_choices = GetApplicationChoicesForProviders.call(
         providers: available_providers,
