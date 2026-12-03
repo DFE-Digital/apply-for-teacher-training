@@ -8,9 +8,9 @@
 
 <% if HostingEnvironment.sandbox_mode? && @open_courses %>
   <%= render SandboxFeatureComponent.new(
-    description: 'This task generates 100 new applications for your providers, with one course choice per application, using your open courses.',
+    description: 'This task creates 100 new applications for your providers. Each application has one course choice, taken from your open courses.',
   ) do %>
-    <%= govuk_button_to 'Generate', provider_interface_test_applications_path, class: 'govuk-!-margin-bottom-0' %>
+    <%= govuk_button_to 'Generate applications', provider_interface_test_applications_path, class: 'govuk-!-margin-bottom-0' %>
   <% end %>
 <% elsif HostingEnvironment.sandbox_mode? && !@open_courses %>
   <%= render SandboxFeatureComponent.new(

@@ -44,7 +44,7 @@ RSpec.describe 'Provider generates test applications', run_jobs: false do
   end
 
   def and_i_do_not_see_the_generate_button
-    expect(page).to have_no_button 'Generate'
+    expect(page).to have_no_button 'Generate applications'
   end
 
   def when_my_provider_has_an_open_course
@@ -58,17 +58,17 @@ RSpec.describe 'Provider generates test applications', run_jobs: false do
   end
 
   def then_i_see_the_generate_button
-    expect(page).to have_text 'This task generates 100 new applications for your providers, with one course choice per application, using your open courses.'
-    expect(page).to have_button 'Generate'
+    expect(page).to have_text 'This task creates 100 new applications for your providers. Each application has one course choice, taken from your open courses.'
+    expect(page).to have_button 'Generate applications'
   end
 
   def when_i_click_on_generate
-    click_link_or_button 'Generate'
+    click_link_or_button 'Generate applications'
   end
 
   def then_i_see_that_the_job_has_been_scheduled
     expect(page).to have_current_path(provider_interface_applications_path)
-    expect(page).to have_text 'A job to generate test applications has been scheduled - this might take a while'
+    expect(page).to have_text 'A job to generate test applications has been scheduled. This could take a few minutes.'
   end
 
   def and_test_applications_are_queued_for_my_open_course
@@ -79,6 +79,6 @@ RSpec.describe 'Provider generates test applications', run_jobs: false do
 
   def then_i_do_not_see_the_sandbox_feature
     expect(page).to have_no_text 'Sandbox feature'
-    expect(page).to have_no_button 'Generate'
+    expect(page).to have_no_button 'Generate applications'
   end
 end
