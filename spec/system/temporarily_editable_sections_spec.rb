@@ -44,6 +44,7 @@ RSpec.describe 'Unlocking non editable sections temporarily via support' do
       application_choices_count: 3,
       submitted_at: 10.days.ago,
     )
+    @application_form.application_qualifications.degrees.first.update!(predicted_grade: false)
     @degree = create(
       :application_qualification,
       application_form: @application_form,

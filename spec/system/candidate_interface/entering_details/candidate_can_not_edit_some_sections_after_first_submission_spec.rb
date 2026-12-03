@@ -37,6 +37,7 @@ RSpec.describe 'A candidate can not edit some sections after first submission' d
       volunteering_experiences_count: 1,
       candidate: current_candidate,
     )
+    application_form.application_qualifications.degrees.first.update!(predicted_grade: false)
     create(
       :application_qualification,
       application_form:,

@@ -43,8 +43,10 @@ module CandidateInterface
     private
 
       def editable_predicted_grade?
+        return false if params[:step].blank?
+
         current_degree&.predicted_grade? &&
-          (params[:step].in?(['completed', 'grade']))
+          params.expect(:step).in?(%w[completed grade])
       end
 
       def below_required_for_draft_applications?

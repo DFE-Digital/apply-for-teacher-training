@@ -36,15 +36,15 @@ module CandidateInterface
     end
 
     def back_link
-      if reviewing_and_unchanged_country?
-        paths.candidate_interface_degree_review_path
-      else
+      if completed_status_changed? || !reviewing_and_unchanged_country?
         paths.candidate_interface_degree_completed_path
+      else
+        paths.candidate_interface_degree_review_path
       end
     end
 
     def next_step
-      if reviewing_and_unchanged_country?
+      if completed_status_changed? || reviewing_and_unchanged_country?
         :review
       else
         :start_year
