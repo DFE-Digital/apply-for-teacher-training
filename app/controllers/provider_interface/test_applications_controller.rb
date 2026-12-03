@@ -20,7 +20,7 @@ module ProviderInterface
         ).call
       end
 
-      flash[:success] = 'Scheduled a job to generate test applications - this might take a while!'
+      flash[:success] = 'A job to generate test applications has been scheduled - this might take a while'
       redirect_to provider_interface_applications_path
     end
 

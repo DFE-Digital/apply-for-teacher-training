@@ -68,7 +68,7 @@ RSpec.describe 'Provider generates test applications', run_jobs: false do
 
   def then_i_see_that_the_job_has_been_scheduled
     expect(page).to have_current_path(provider_interface_applications_path)
-    expect(page).to have_text 'Scheduled a job to generate test applications - this might take a while!'
+    expect(page).to have_text 'A job to generate test applications has been scheduled - this might take a while'
   end
 
   def and_test_applications_are_queued_for_my_open_course
