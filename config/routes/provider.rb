@@ -23,7 +23,7 @@ namespace :provider_interface, path: '/provider' do
 
   get '/applications' => 'application_choices#index'
 
-  resources :test_applications, only: 'create'
+  resources :test_applications, only: 'create', path: 'test-applications'
 
   namespace :candidate_pool, path: 'find-candidates' do
     resources :not_seen, only: %i[index], path: 'not-seen'
