@@ -1,6 +1,7 @@
 .app-details pre {
   margin: 0;
 
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
   white-space: pre-wrap;
 }
