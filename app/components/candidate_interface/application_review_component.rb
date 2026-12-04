@@ -169,7 +169,7 @@ module CandidateInterface
     end
 
     def visa_explanation_row
-      return unless application_choice.visa_expires_soon? || application_form.requires_visa_sponsorship?
+      return unless application_choice.visa_expires_soon? || application_form.student_or_skilled_worker_visa?
 
       {
         key: t('visa_expiry_form.visa_explanation_label'),
