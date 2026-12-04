@@ -66,65 +66,6 @@
         ]
       },
       {
-        "name": "deleted_entities",
-        "syncMode": "incremental_append",
-        "cursorField": [
-          "_ab_cdc_lsn"
-        ],
-        "primaryKey": [
-          [
-            "id"
-          ]
-        ],
-        "selectedFields": [
-          {
-            "fieldPath": [
-              "_ab_cdc_lsn"
-            ]
-          },
-          {
-            "fieldPath": [
-              "_ab_cdc_deleted_at"
-            ]
-          },
-          {
-            "fieldPath": [
-              "_ab_cdc_updated_at"
-            ]
-          },
-          {
-            "fieldPath": [
-              "id"
-            ]
-          },
-          {
-            "fieldPath": [
-              "entity_id"
-            ]
-          },
-          {
-            "fieldPath": [
-              "entity_name"
-            ]
-          },
-          {
-            "fieldPath": [
-              "deleted_records"
-            ]
-          },
-          {
-            "fieldPath": [
-              "created_at"
-            ]
-          },
-          {
-            "fieldPath": [
-              "updated_at"
-            ]
-          }
-        ]
-      },
-      {
         "name": "previous_teacher_trainings",
         "syncMode": "incremental_append",
         "cursorField": [
@@ -449,6 +390,11 @@
           },
           {
             "fieldPath": [
+              "recovered_at"
+            ]
+          },
+          {
+            "fieldPath": [
               "candidate_api_updated_at"
             ]
           },
@@ -515,11 +461,6 @@
           {
             "fieldPath": [
               "account_locked"
-            ]
-          },
-          {
-            "fieldPath": [
-              "recovered_at"
             ]
           }
         ]
@@ -963,6 +904,85 @@
           {
             "fieldPath": [
               "updated_at"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "audits",
+        "syncMode": "incremental_deduped_history",
+        "cursorField": [
+          "_ab_cdc_lsn"
+        ],
+        "primaryKey": [
+          [
+            "id"
+          ]
+        ],
+        "selectedFields": [
+          {
+            "fieldPath": [
+              "_ab_cdc_lsn"
+            ]
+          },
+          {
+            "fieldPath": [
+              "_ab_cdc_deleted_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "_ab_cdc_updated_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "auditable_id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "auditable_type"
+            ]
+          },
+          {
+            "fieldPath": [
+              "associated_id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "associated_type"
+            ]
+          },
+          {
+            "fieldPath": [
+              "user_id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "user_type"
+            ]
+          },
+          {
+            "fieldPath": [
+              "request_uuid"
+            ]
+          },
+          {
+            "fieldPath": [
+              "created_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "action"
             ]
           }
         ]
@@ -4658,6 +4678,65 @@
           {
             "fieldPath": [
               "subject_group_uuid"
+            ]
+          },
+          {
+            "fieldPath": [
+              "created_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "updated_at"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "deleted_entities",
+        "syncMode": "incremental_append",
+        "cursorField": [
+          "_ab_cdc_lsn"
+        ],
+        "primaryKey": [
+          [
+            "id"
+          ]
+        ],
+        "selectedFields": [
+          {
+            "fieldPath": [
+              "_ab_cdc_lsn"
+            ]
+          },
+          {
+            "fieldPath": [
+              "_ab_cdc_deleted_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "_ab_cdc_updated_at"
+            ]
+          },
+          {
+            "fieldPath": [
+              "id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "entity_id"
+            ]
+          },
+          {
+            "fieldPath": [
+              "entity_name"
+            ]
+          },
+          {
+            "fieldPath": [
+              "deleted_records"
             ]
           },
           {
