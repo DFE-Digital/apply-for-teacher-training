@@ -50,5 +50,41 @@ RSpec.describe NotificationsList do
         event: :offer_accepted,
       ).to_a).to contain_exactly(provider_user)
     end
+
+    context 'when the course has been changed to a different provider' do
+      let(:original_training_provider) { create(:provider) }
+      let(:original_ratifying_provider) { create(:provider) }
+      let(:current_training_provider) { create(:provider) }
+      let(:current_ratifying_provider) { create(:provider) }
+      let(:application_choice) do
+        create(
+          :application_choice,
+          course_option: create(:course_option, course: create(:course, provider: original_training_provider, accredited_provider: original_ratifying_provider)),
+          current_course_option: create(:course_option, course: create(:course, provider: current_training_provider, accredited_provider: current_ratifying_provider)),
+        )
+      end
+
+      before do
+        create(:provider_user, :with_notifications_enabled, providers: [original_training_provider])
+        create(:provider_user, :with_notifications_enabled, providers: [original_ratifying_provider])
+      end
+
+      it 'returns the current training provider users only' do
+        current_training_provider_user = create(:provider_user, :with_notifications_enabled, providers: [current_training_provider])
+
+        expect(described_class.for(application_choice, event: :reference_received).to_a).to contain_exactly(current_training_provider_user)
+      end
+
+      it 'returns the current training and ratifying provider users when including the ratifying provider' do
+        current_training_provider_user = create(:provider_user, :with_notifications_enabled, providers: [current_training_provider])
+        current_ratifying_provider_user = create(:provider_user, :with_notifications_enabled, providers: [current_ratifying_provider])
+
+        expect(described_class.for(
+          application_choice,
+          include_ratifying_provider: true,
+          event: :reference_received,
+        ).to_a).to contain_exactly(current_training_provider_user, current_ratifying_provider_user)
+      end
+    end
   end
 end

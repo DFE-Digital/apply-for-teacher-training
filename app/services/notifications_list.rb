@@ -19,15 +19,15 @@ class NotificationsList
 
     raise 'Undefined type of notification event' unless ProviderUserNotificationPreferences.notification_preference_exists?(notification_name)
 
-    if application_choice.accredited_provider.nil? || !include_ratifying_provider
-      application_choice.provider.provider_users
+    if application_choice.current_accredited_provider.nil? || !include_ratifying_provider
+      application_choice.current_provider.provider_users
         .joins(:notification_preferences)
         .where(provider_user_notifications: { notification_name.to_sym => true })
     else
 
-      application_choice.provider.provider_users
+      application_choice.current_provider.provider_users
         .or(
-          application_choice.accredited_provider.provider_users,
+          application_choice.current_accredited_provider.provider_users,
         )
         .joins(:notification_preferences)
         .where(provider_user_notifications: { notification_name.to_sym => true })
