@@ -42,6 +42,7 @@ module ProviderInterface
             recruitment_cycle_year: cycle_years,
             hide_in_reporting: false,
           },
+          provider_user: current_provider_user,
         )
 
         filename = csv_filename(export_name: 'application-data', cycle_years:, providers:)

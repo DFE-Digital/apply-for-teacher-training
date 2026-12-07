@@ -4,6 +4,12 @@ module ProviderInterface
 
     POSTGRADUATE_PARAM_NAME = 'postgraduate'.freeze
     TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME = 'teacher_degree_apprenticeship'.freeze
+    COURSE_TYPE_OPTIONS = {
+      fee_paid: %w[scitt_programme school_direct_training_programme higher_education_programme],
+      salaried: %w[school_direct_salaried_training_programme],
+      pgta: %w[pg_teaching_apprenticeship],
+      tda: %w[teacher_degree_apprenticeship],
+    }.freeze
 
     attr_accessor :available_filters, :filter_selections, :provider_user
     attr_reader :applied_filters
@@ -134,23 +140,29 @@ module ProviderInterface
     end
 
     def course_type_filter
+      options = course_type_options
+      return if options.blank?
+
       {
         type: :checkboxes,
         heading: I18n.t('provider_interface.filters.course_type.heading'),
         name: 'course_type',
-        options: [
-          {
-            value: POSTGRADUATE_PARAM_NAME,
-            label: I18n.t('provider_interface.filters.course_type.postgraduate'),
-            checked: applied_filters[:course_type]&.include?(POSTGRADUATE_PARAM_NAME),
-          },
-          {
-            value: TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME,
-            label: I18n.t('provider_interface.filters.course_type.teacher_degree_apprenticeship'),
-            checked: applied_filters[:course_type]&.include?(TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME),
-          },
-        ],
+        options:,
       }
+    end
+
+    def course_type_options
+      course_types = Course.where(provider: provider_user.providers).current_cycle.open.pluck(:program_type).uniq
+
+      COURSE_TYPE_OPTIONS.with_indifferent_access.filter_map do |key, types|
+        next unless course_types.intersect?(types)
+
+        {
+          value: key,
+          label: I18n.t("provider_interface.filters.course_type.#{key}"),
+          checked: applied_filters[:course_type]&.include?(key),
+        }
+      end
     end
 
     def invited_candidates_filter
