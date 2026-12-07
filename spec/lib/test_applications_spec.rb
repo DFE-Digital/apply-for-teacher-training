@@ -84,10 +84,11 @@ RSpec.describe TestApplications do
         expect(application_form.efl_completed).to be(true)
       end
 
-      it 'creates an international address without a postcode' do
+      it 'creates a US address without a postcode' do
         create_application
         application_form = ApplicationForm.last
 
+        expect(application_form.country).to eq('US')
         expect(application_form.address_line1).to be_present
         expect(application_form.address_line3).to be_present
         expect(application_form.address_line2).to be_nil
