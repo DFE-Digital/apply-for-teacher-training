@@ -2,8 +2,6 @@ module ProviderInterface
   class ProviderApplicationsFilter
     include FilterParamsHelper
 
-    POSTGRADUATE_PARAM_NAME = 'postgraduate'.freeze
-    TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME = 'teacher_degree_apprenticeship'.freeze
     COURSE_TYPE_OPTIONS = {
       fee_paid: %w[scitt_programme school_direct_training_programme higher_education_programme],
       salaried: %w[school_direct_salaried_training_programme],

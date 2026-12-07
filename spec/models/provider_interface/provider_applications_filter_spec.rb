@@ -6,7 +6,7 @@ RSpec.describe ProviderInterface::ProviderApplicationsFilter do
   let(:provider_3_subjects) { create_list(:subject, 1) }
   let(:accredited_provider_subjects) { create_list(:subject, 1) }
 
-  let(:course1) { create(:course, subjects: provider_1_subjects, study_mode: 'part_time', start_date: '2026-05-10') }
+  let(:course1) { create(:course, :open, subjects: provider_1_subjects, study_mode: 'part_time', start_date: '2026-05-10') }
   let(:course2) { create(:course, subjects: provider_2_subjects, start_date: '2026-04-10') }
   let(:course3) { create(:course, subjects: provider_3_subjects) }
   let(:accredited_course) { create(:course, subjects: accredited_provider_subjects, accredited_provider:) }
@@ -191,6 +191,66 @@ RSpec.describe ProviderInterface::ProviderApplicationsFilter do
 
         expect(headings).to include('Start date')
         expect(months).to match_array(expected_months)
+      end
+    end
+  end
+
+  describe 'course type filter' do
+    let(:params) { ActionController::Parameters.new }
+    let(:filter) do
+      described_class.new(params:,
+                          provider_user:,
+                          state_store:)
+    end
+    let(:course_type_filter) { filter.filters.find { |f| f[:name] == 'course_type' } }
+
+    context 'when the provider offers open courses of different types' do
+      before do
+        create(:course, :open, provider: provider2, program_type: 'school_direct_salaried_training_programme')
+        create(:course, :open, :teacher_degree_apprenticeship, provider: provider2)
+      end
+
+      it 'returns an option for each course type offered' do
+        expect(course_type_filter[:heading]).to eq('Course type')
+        expect(course_type_filter[:options].map { |o| o[:value] }).to eq(%w[fee_paid salaried tda])
+        expect(course_type_filter[:options].map { |o| o[:label] }).to eq(%w[Fee-paid Salaried TDA])
+      end
+    end
+
+    context 'when the provider only has closed or previous cycle courses of a type' do
+      before do
+        create(:course, :closed, provider: provider2, program_type: 'school_direct_salaried_training_programme')
+        create(:course, :open, :teacher_degree_apprenticeship, :previous_year, provider: provider2)
+      end
+
+      it 'does not return an option for those course types' do
+        expect(course_type_filter[:options].map { |o| o[:value] }).to eq(%w[fee_paid])
+      end
+    end
+
+    context 'when the provider has no open courses' do
+      let(:filter) do
+        described_class.new(params:,
+                            provider_user: create(:provider_user, providers: [provider2]),
+                            state_store:)
+      end
+
+      it 'does not include the course type filter' do
+        expect(course_type_filter).to be_nil
+      end
+    end
+
+    context 'when a course type is selected' do
+      let(:params) { ActionController::Parameters.new({ course_type: %w[fee_paid] }) }
+
+      before do
+        create(:course, :open, :teacher_degree_apprenticeship, provider: provider2)
+      end
+
+      it 'checks the selected option' do
+        checked = course_type_filter[:options].to_h { |o| [o[:value], o[:checked]] }
+
+        expect(checked).to eq('fee_paid' => true, 'tda' => false)
       end
     end
   end
