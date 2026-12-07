@@ -84,6 +84,17 @@ RSpec.describe TestApplications do
         expect(application_form.efl_completed).to be(true)
       end
 
+      it 'creates an international address without a postcode' do
+        create_application
+        application_form = ApplicationForm.last
+
+        expect(application_form.address_line1).to be_present
+        expect(application_form.address_line3).to be_present
+        expect(application_form.address_line2).to be_nil
+        expect(application_form.address_line4).to be_nil
+        expect(application_form.postcode).to be_nil
+      end
+
       it 'assigns visa expiry details to the application' do
         expect { create_application }.to change { ApplicationChoice.count }.by(2)
         application_form = ApplicationForm.last
