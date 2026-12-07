@@ -606,11 +606,20 @@ private
 
   def internationalize_application(application_form)
     unless application_form.efl_completed
+      address_line1, address_line3 = Faker::Address.with_locale('en-US') do
+        [Faker::Address.street_address, Faker::Address.city]
+      end
+
       application_form.update!(
         first_nationality: 'American',
         second_nationality: nil,
         address_type: :international,
-        country: Faker::Address.country_code,
+        country: 'US',
+        address_line1:,
+        address_line2: nil,
+        address_line3:,
+        address_line4: nil,
+        postcode: nil,
         right_to_work_or_study: 'yes',
         immigration_status: 'student_visa',
         region_code: 'rest_of_the_world',
