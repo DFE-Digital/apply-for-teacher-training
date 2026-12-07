@@ -140,14 +140,14 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     then_i_only_see_salaried_applications
   end
 
-  scenario 'course type filter only shows options for course types the provider offers' do
+  scenario 'course type filter is not shown when the provider only has one course type' do
     given_i_am_a_provider_user_with_dfe_sign_in
     and_i_am_permitted_to_see_applications_from_multiple_providers
     and_my_organisation_has_courses_with_applications_without_accredited_providers
     and_i_sign_in_to_the_provider_interface
 
     when_i_visit_the_provider_page
-    then_i_only_see_the_fee_paid_course_type_option
+    then_i_do_not_see_the_course_type_filter
   end
 
   def and_i_click_the_sign_out_button
@@ -158,11 +158,10 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     course_option_one = course_option_for_provider(provider: current_provider,
                                                    site:,
                                                    course: build(:course,
-                                                                 :open,
                                                                  name: 'Alchemy',
                                                                  provider: current_provider))
 
-    course_option_two = course_option_for_provider(provider: second_provider, course: build(:course, :open, name: 'Science', provider: second_provider))
+    course_option_two = course_option_for_provider(provider: second_provider, course: build(:course, name: 'Science', provider: second_provider))
 
     create(:application_choice, :awaiting_provider_decision, course_option: course_option_one, status: 'withdrawn', application_form:
            build(:application_form, first_name: 'Jim', last_name: 'James'), updated_at: 5.days.ago)
@@ -175,14 +174,13 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     course_option_one = course_option_for_provider(provider: current_provider,
                                                    site:,
                                                    course: build(:course,
-                                                                 :open,
                                                                  :teacher_degree_apprenticeship,
                                                                  name: 'Alchemy',
                                                                  provider: current_provider))
 
-    course_option_two = course_option_for_provider(provider: second_provider, course: build(:course, :open, :teacher_degree_apprenticeship, name: 'Science', provider: second_provider))
+    course_option_two = course_option_for_provider(provider: second_provider, course: build(:course, :teacher_degree_apprenticeship, name: 'Science', provider: second_provider))
 
-    course_option_three = course_option_for_provider(provider: second_provider, course: build(:course, :open, :teacher_degree_apprenticeship, name: 'Biology', provider: second_provider))
+    course_option_three = course_option_for_provider(provider: second_provider, course: build(:course, :teacher_degree_apprenticeship, name: 'Biology', provider: second_provider))
 
     create(:application_choice, :awaiting_provider_decision, course_option: course_option_one, status: 'withdrawn', application_form:
            build(:application_form, first_name: 'Andres', last_name: 'Bartell'), updated_at: 5.days.ago)
@@ -197,7 +195,7 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
   def and_my_organisation_has_salaried_courses_with_applications
     course_option = course_option_for_provider(
       provider: current_provider,
-      course: build(:course, :open, name: 'Geography', provider: current_provider, program_type: 'school_direct_salaried_training_programme'),
+      course: build(:course, name: 'Geography', provider: current_provider, program_type: 'school_direct_salaried_training_programme'),
     )
 
     create(:application_choice, :awaiting_provider_decision, course_option:, status: 'offer', application_form:
@@ -212,12 +210,9 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     expect(page).to have_no_field('PGTA', type: 'checkbox')
   end
 
-  def then_i_only_see_the_fee_paid_course_type_option
-    expect(page).to have_text('Course type')
-    expect(page).to have_field('Fee-paid', type: 'checkbox')
-    expect(page).to have_no_field('Salaried', type: 'checkbox')
-    expect(page).to have_no_field('PGTA', type: 'checkbox')
-    expect(page).to have_no_field('TDA', type: 'checkbox')
+  def then_i_do_not_see_the_course_type_filter
+    expect(page).to have_button('Apply filters')
+    expect(page).to have_no_text('Course type')
   end
 
   def then_i_do_not_expect_to_see_the_accredited_providers_filter_heading

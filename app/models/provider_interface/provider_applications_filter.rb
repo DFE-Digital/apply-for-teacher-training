@@ -139,7 +139,7 @@ module ProviderInterface
 
     def course_type_filter
       options = course_type_options
-      return if options.blank?
+      return if options.count <= 1
 
       {
         type: :checkboxes,
@@ -150,7 +150,13 @@ module ProviderInterface
     end
 
     def course_type_options
-      course_types = Course.where(provider: provider_user.providers).current_cycle.open.pluck(:program_type).uniq
+      course_types = Course.where(
+        provider: provider_user.providers,
+      ).or(
+        Course.where(accredited_provider: provider_user.providers),
+      ).where(
+        recruitment_cycle_year: RecruitmentCycleTimetable.years_visible_to_providers,
+      ).pluck(:program_type).uniq
 
       COURSE_TYPE_OPTIONS.with_indifferent_access.filter_map do |key, types|
         next unless course_types.intersect?(types)
