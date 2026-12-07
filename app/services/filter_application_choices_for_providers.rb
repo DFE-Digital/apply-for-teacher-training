@@ -117,12 +117,13 @@ class FilterApplicationChoicesForProviders
       return application_choices if course_type_filter.blank?
 
       filter_map = ProviderInterface::ProviderApplicationsFilter::COURSE_TYPE_OPTIONS
+      program_type = filter_map.with_indifferent_access.values_at(*course_type_filter).flatten.compact
+
+      return application_choices if program_type.blank?
 
       application_choices
         .joins(:current_course)
-        .where(current_course: {
-          program_type: filter_map.with_indifferent_access.values_at(*course_type_filter).flatten.compact,
-        })
+        .where(current_course: { program_type: })
     end
 
     def create_filter_query(application_choices, filters)
