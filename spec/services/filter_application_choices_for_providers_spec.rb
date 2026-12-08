@@ -171,6 +171,46 @@ RSpec.describe FilterApplicationChoicesForProviders do
       expect(result).to eq([application_choices.last])
     end
 
+    context 'when filtering by course type' do
+      let(:fee_paid_choice) { application_choices.first }
+      let(:tda_choice) { application_choices.last }
+      let(:salaried_choice) do
+        create(:application_choice, course_option: create(:course_option, course: create(:course, program_type: 'school_direct_salaried_training_programme')))
+      end
+
+      before do
+        fee_paid_choice.current_course.update(program_type: 'higher_education_programme')
+        tda_choice.current_course.update(program_type: 'teacher_degree_apprenticeship')
+        salaried_choice
+      end
+
+      it 'filters by a single course type' do
+        result = described_class.call(application_choices:, filters: { course_type: %w[tda] })
+
+        expect(result).to eq([tda_choice])
+      end
+
+      it 'filters by multiple course types' do
+        result = described_class.call(application_choices:, filters: { course_type: %w[fee_paid salaried] })
+
+        expect(result).to contain_exactly(fee_paid_choice, salaried_choice)
+      end
+
+      it 'returns all application choices when no course type is selected' do
+        result = described_class.call(application_choices:, filters: { course_type: [] })
+
+        expect(result).to contain_exactly(fee_paid_choice, tda_choice, salaried_choice)
+      end
+
+      it 'uses the updated course details when filtering by course type' do
+        course_option = create(:course_option, course: create(:course, :teacher_degree_apprenticeship))
+        fee_paid_choice.update(current_course_option_id: course_option.id)
+        result = described_class.call(application_choices:, filters: { course_type: %w[tda] })
+
+        expect(result).to contain_exactly(fee_paid_choice, tda_choice)
+      end
+    end
+
     context 'filter by invites' do
       let(:application_form) { ApplicationForm.find_by(support_reference: 'XY6789') }
       let(:candidate) { application_form.candidate }

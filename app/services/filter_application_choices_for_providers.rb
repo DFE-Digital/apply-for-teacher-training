@@ -114,17 +114,16 @@ class FilterApplicationChoicesForProviders
     end
 
     def course_type(application_choices, course_type_filter)
-      return application_choices if course_type_filter.blank? || all_course_types?(course_type_filter)
+      return application_choices if course_type_filter.blank?
 
-      if course_type_filter.include?(ProviderInterface::ProviderApplicationsFilter::TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME)
-        application_choices.joins(:current_course).where(current_course: { program_type: 'TDA' })
-      else
-        application_choices.joins(:current_course).where.not(current_course: { program_type: 'TDA' })
-      end
-    end
+      filter_map = ProviderInterface::ProviderApplicationsFilter::COURSE_TYPE_OPTIONS
+      program_type = filter_map.with_indifferent_access.values_at(*course_type_filter).flatten.compact
 
-    def all_course_types?(course_type_filter)
-      course_type_filter.compact_blank.sort == [ProviderInterface::ProviderApplicationsFilter::POSTGRADUATE_PARAM_NAME, ProviderInterface::ProviderApplicationsFilter::TEACHER_DEGREE_APPRENTICESHIP_PARAM_NAME]
+      return application_choices if program_type.blank?
+
+      application_choices
+        .joins(:current_course)
+        .where(current_course: { program_type: })
     end
 
     def create_filter_query(application_choices, filters)

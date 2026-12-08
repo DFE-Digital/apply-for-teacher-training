@@ -121,19 +121,33 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     and_i_am_permitted_to_see_applications_from_multiple_providers
     and_my_organisation_has_courses_with_applications_without_accredited_providers
     and_my_organisation_has_courses_that_awards_a_degree
+    and_my_organisation_has_salaried_courses_with_applications
     and_i_sign_in_to_the_provider_interface
 
     when_i_visit_the_provider_page
-    then_teacher_degree_apprenticeship_filter_is_visible
+    then_the_course_type_filter_is_visible
 
-    when_i_filter_by_postgraduate_courses
-    then_i_only_see_postgraduate_applications
+    when_i_filter_by_fee_paid_courses
+    then_i_only_see_fee_paid_applications
 
-    when_i_filter_by_undergraduate_courses
-    then_i_only_see_undergraduate_applications
+    when_i_filter_by_tda_courses
+    then_i_only_see_tda_applications
 
-    when_i_check_both_course_types_filter
-    then_i_see_postgraduate_and_teacher_degree_apprenticeship_applications
+    when_i_filter_by_fee_paid_and_tda_courses
+    then_i_see_fee_paid_and_tda_applications
+
+    when_i_filter_by_salaried_courses
+    then_i_only_see_salaried_applications
+  end
+
+  scenario 'course type filter is not shown when the provider only has one course type' do
+    given_i_am_a_provider_user_with_dfe_sign_in
+    and_i_am_permitted_to_see_applications_from_multiple_providers
+    and_my_organisation_has_courses_with_applications_without_accredited_providers
+    and_i_sign_in_to_the_provider_interface
+
+    when_i_visit_the_provider_page
+    then_i_do_not_see_the_course_type_filter
   end
 
   def and_i_click_the_sign_out_button
@@ -178,11 +192,27 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
            build(:application_form, first_name: 'Leland', last_name: 'Harris'), updated_at: 4.days.ago)
   end
 
-  def then_teacher_degree_apprenticeship_filter_is_visible
-    expect(page).to have_text('Filter')
+  def and_my_organisation_has_salaried_courses_with_applications
+    course_option = course_option_for_provider(
+      provider: current_provider,
+      course: build(:course, name: 'Geography', provider: current_provider, program_type: 'school_direct_salaried_training_programme'),
+    )
+
+    create(:application_choice, :awaiting_provider_decision, course_option:, status: 'offer', application_form:
+           build(:application_form, first_name: 'Sally', last_name: 'Salaried'), updated_at: 4.days.ago)
+  end
+
+  def then_the_course_type_filter_is_visible
     expect(page).to have_text('Course type')
-    expect(page).to have_text('Postgraduate courses')
-    expect(page).to have_text('Undergraduate courses')
+    expect(page).to have_field('Fee-paid', type: 'checkbox')
+    expect(page).to have_field('Salaried', type: 'checkbox')
+    expect(page).to have_field('TDA', type: 'checkbox')
+    expect(page).to have_no_field('PGTA', type: 'checkbox')
+  end
+
+  def then_i_do_not_see_the_course_type_filter
+    expect(page).to have_button('Apply filters')
+    expect(page).to have_no_text('Course type')
   end
 
   def then_i_do_not_expect_to_see_the_accredited_providers_filter_heading
@@ -219,45 +249,64 @@ RSpec.describe 'Providers should be able to filter applications', :with_cache do
     and_i_apply_the_filters
   end
 
-  def when_i_filter_by_postgraduate_courses
-    check 'Postgraduate courses'
+  def when_i_filter_by_fee_paid_courses
+    check 'Fee-paid'
     and_i_apply_the_filters
   end
 
-  def then_i_only_see_postgraduate_applications
+  def then_i_only_see_fee_paid_applications
     expect(page).to have_text('Jim James')
     expect(page).to have_text('Greg Taft')
     expect(page).to have_no_text('Andres Bartell')
     expect(page).to have_no_text('Quinton Marks')
     expect(page).to have_no_text('Leland Harris')
+    expect(page).to have_no_text('Sally Salaried')
   end
 
-  def when_i_filter_by_undergraduate_courses
-    uncheck 'Postgraduate courses'
-    check 'Undergraduate courses'
+  def when_i_filter_by_tda_courses
+    uncheck 'Fee-paid'
+    check 'TDA'
     and_i_apply_the_filters
   end
 
-  def then_i_only_see_undergraduate_applications
+  def then_i_only_see_tda_applications
     expect(page).to have_text('Andres Bartell')
     expect(page).to have_text('Quinton Marks')
     expect(page).to have_text('Leland Harris')
     expect(page).to have_no_text('Jim James')
     expect(page).to have_no_text('Greg Taft')
+    expect(page).to have_no_text('Sally Salaried')
   end
 
-  def when_i_check_both_course_types_filter
-    check 'Postgraduate courses'
-    check 'Undergraduate courses'
+  def when_i_filter_by_fee_paid_and_tda_courses
+    check 'Fee-paid'
+    check 'TDA'
     and_i_apply_the_filters
   end
 
-  def then_i_see_postgraduate_and_teacher_degree_apprenticeship_applications
+  def then_i_see_fee_paid_and_tda_applications
     expect(page).to have_text('Andres Bartell')
     expect(page).to have_text('Undergraduate Quinton Marks')
     expect(page).to have_text('Undergraduate Leland Harris')
     expect(page).to have_text('Jim James')
     expect(page).to have_text('Greg Taft')
+    expect(page).to have_no_text('Sally Salaried')
+  end
+
+  def when_i_filter_by_salaried_courses
+    uncheck 'Fee-paid'
+    uncheck 'TDA'
+    check 'Salaried'
+    and_i_apply_the_filters
+  end
+
+  def then_i_only_see_salaried_applications
+    expect(page).to have_text('Sally Salaried')
+    expect(page).to have_no_text('Jim James')
+    expect(page).to have_no_text('Greg Taft')
+    expect(page).to have_no_text('Andres Bartell')
+    expect(page).to have_no_text('Quinton Marks')
+    expect(page).to have_no_text('Leland Harris')
   end
 
   def and_i_expect_the_relevant_provider_location_tags_to_be_visible

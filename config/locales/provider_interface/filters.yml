@@ -4,8 +4,10 @@ en:
     filters:
       course_type:
         heading: 'Course type'
-        postgraduate: 'Postgraduate courses'
-        teacher_degree_apprenticeship: 'Undergraduate courses'
+        fee_paid: Fee-paid
+        salaried: Salaried
+        pgta: PGTA
+        tda: TDA
       invited_candidates:
         heading: Invited candidates
         invited_only: Only show candidates who have been invited to apply
