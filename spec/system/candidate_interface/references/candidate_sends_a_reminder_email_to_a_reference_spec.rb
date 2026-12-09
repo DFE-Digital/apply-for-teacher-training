@@ -30,7 +30,7 @@ RSpec.describe 'Post-offer references', :with_audited do
     end
   end
 
-  private
+private
 
   def and_i_have_an_accepted_offer_from_previous_cycle
     @application_form = create(:completed_application_form, candidate: @current_candidate, references_count: 0)
@@ -91,7 +91,7 @@ RSpec.describe 'Post-offer references', :with_audited do
   end
 
   def then_i_can_see_that_a_reminder_was_sent
-    within(".govuk-notification-banner--success") do
+    within('.govuk-notification-banner--success') do
       expect(page).to have_text("Reminder sent to #{@reference1.name}")
     end
   end

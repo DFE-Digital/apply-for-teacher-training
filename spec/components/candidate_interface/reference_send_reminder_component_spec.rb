@@ -53,29 +53,30 @@ RSpec.describe CandidateInterface::ReferenceSendReminderComponent, type: :compon
       reference = create(:reference, :feedback_requested, requested_at:, reminder_sent_at: nil, application_form:)
       result = render_inline(described_class.new(reference))
       expect(result.text).to include(
-       I18n.t(
-         'application_form.references.send_reminder.first_reminder',
-         remind_again_at: (requested_at + 2.days).to_fs(:day_and_month),
-         next_automated_reminder_at: (requested_at + 7.days).to_fs(:day_and_month),
-       ),
-     )
+        I18n.t(
+          'application_form.references.send_reminder.first_reminder',
+          remind_again_at: (requested_at + 2.days).to_fs(:day_and_month),
+          next_automated_reminder_at: (requested_at + 7.days).to_fs(:day_and_month),
+        ),
+      )
       expect(result.text).not_to include(t('application_form.references.send_reminder.post_offer_action'))
     end
   end
 
   context 'when the candidate can has sent a reminder within the last 2 days' do
     let(:reminder_sent_at) { 1.day.ago }
+
     it 'renders a message explaining when candidate can send the reminder' do
       application_form = create(:application_form)
       reference = create(:reference, :feedback_requested, requested_at:, reminder_sent_at:, application_form:)
       result = render_inline(described_class.new(reference))
       expect(result.text).to include(
-         I18n.t(
-           'application_form.references.send_reminder.remind_again',
-           remind_again_at: (reminder_sent_at + 2.days).to_fs(:day_and_month),
-           next_automated_reminder_at: (requested_at + 7.days).to_fs(:day_and_month),
-         ),
-       )
+        I18n.t(
+          'application_form.references.send_reminder.remind_again',
+          remind_again_at: (reminder_sent_at + 2.days).to_fs(:day_and_month),
+          next_automated_reminder_at: (requested_at + 7.days).to_fs(:day_and_month),
+        ),
+      )
       expect(result.text).not_to include(t('application_form.references.send_reminder.post_offer_action'))
     end
   end
