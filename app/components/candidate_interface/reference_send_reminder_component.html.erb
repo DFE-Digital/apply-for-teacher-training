@@ -12,23 +12,38 @@
         candidate_interface_references_new_reminder_path(@reference.id),
         visually_hidden_suffix: "to #{@reference.name}",
       ),
-      next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
     ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
   </p>
 <% elsif reminder_sent_at.nil? %>
   <p class="govuk-body">
     <%= t(
       'application_form.references.send_reminder.first_reminder',
       remind_again_at: remind_again_at.to_fs(:day_and_month),
-      next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
     ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
   </p>
 <% else %>
   <p class="govuk-body">
     <%= t(
       'application_form.references.send_reminder.remind_again',
       remind_again_at: remind_again_at.to_fs(:day_and_month),
-      next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
     ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
   </p>
 <% end %>

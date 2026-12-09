@@ -22,5 +22,7 @@ class CandidateInterface::ReferenceSendReminderComponent < ApplicationComponent
     reminder_dates.each do |reminder_date|
       return reminder_date if reminder_date > Time.zone.now
     end
+
+    nil
   end
 end
