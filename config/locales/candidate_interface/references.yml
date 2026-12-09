@@ -71,7 +71,11 @@ en:
       send_reminder:
         post_offer_action: Send a reminder
         confirm: Send a reminder
-        remind_again: "You will be able to send a reminder from %{remind_again_at}"
+        can_send_reminder_html:
+          You can %{link}. We’ll also send one on %{next_automated_reminder_at}.
+        first_reminder:
+          "You can send a reminder from %{remind_again_at}. We’ll also send one on %{next_automated_reminder_at}."
+        remind_again: "You can send another reminder from %{remind_again_at}. We’ll also send one on %{next_automated_reminder_at}."
         cancel: No - I’ve changed my mind
       cancel_request:
         action: Cancel request

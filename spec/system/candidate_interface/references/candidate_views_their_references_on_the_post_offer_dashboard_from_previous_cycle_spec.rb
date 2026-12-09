@@ -34,8 +34,8 @@ RSpec.describe 'Post-offer references', :with_audited do
 
   def and_i_have_an_accepted_offer_from_previous_cycle
     @application_form = create(:completed_application_form, candidate: @current_candidate, recruitment_cycle_year: 2023)
-    @pending_reference = create(:reference, :feedback_requested, reminder_sent_at: nil, application_form: @application_form)
-    @completed_reference = create(:reference, :feedback_provided, application_form: @application_form)
+    @pending_reference = create(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: nil, application_form: @application_form)
+    @completed_reference = create(:reference, :feedback_provided, requested_at: 3.days.ago, application_form: @application_form)
 
     @application_choice = create(
       :application_choice,

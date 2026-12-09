@@ -16,33 +16,38 @@ RSpec.describe ReferenceActionsPolicy do
   end
 
   describe '#can_send_reminder?' do
-    it 'is true when state is feedback_requested and reminder_sent_at is nil' do
-      reference = build(:reference, :feedback_requested, reminder_sent_at: nil)
+    it 'is false when state is feedback_requested and was requested less than 2 days ago' do
+      reference = build(:reference, :feedback_requested, requested_at: 1.day.ago)
+      expect(policy(reference).can_send_reminder?).to be false
+    end
+
+    it 'is true when state is feedback_requested and requested more than 2 days ago and no reminder has been sent' do
+      reference = build(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: nil)
       expect(policy(reference).can_send_reminder?).to be true
     end
 
     it 'is true when state is feedback_requested and last reminder was sent over 2 days ago' do
-      reference = build(:reference, :feedback_requested, reminder_sent_at: (48.hours + 1.minute).ago)
+      reference = build(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: (48.hours + 1.minute).ago)
       expect(policy(reference).can_send_reminder?).to be true
     end
 
     it 'is true when state is feedback_requested and last reminder was sent 3 days ago' do
-      reference = build(:reference, :feedback_requested, reminder_sent_at: 3.days.ago)
+      reference = build(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: 3.days.ago)
       expect(policy(reference).can_send_reminder?).to be true
     end
 
     it 'is false when state is feedback_requested and last reminder was sent now' do
-      reference = build(:reference, :feedback_requested, reminder_sent_at: Time.zone.now)
+      reference = build(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: Time.zone.now)
       expect(policy(reference).can_send_reminder?).to be false
     end
 
     it 'is false when state is feedback_requested and last reminder was sent 1 day ago' do
-      reference = build(:reference, :feedback_requested, reminder_sent_at: 1.day.ago)
+      reference = build(:reference, :feedback_requested, requested_at: 3.days.ago, reminder_sent_at: 1.day.ago)
       expect(policy(reference).can_send_reminder?).to be false
     end
 
     it 'is false when state is not feedback_requested' do
-      reference = build(:reference, :not_requested_yet, reminder_sent_at: nil)
+      reference = build(:reference, :not_requested_yet, requested_at: 3.days.ago, reminder_sent_at: nil)
       expect(policy(reference).can_send_reminder?).to be false
     end
   end
