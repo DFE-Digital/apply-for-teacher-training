@@ -19,7 +19,7 @@ RSpec.describe CandidateInterface::ReferenceSendReminderComponent, type: :compon
         result = render_inline(described_class.new(reference, action_type: :link))
         expect(result.css('a.govuk-link').text).to include('send a reminder')
         expect(result.text).to include(
-          "You can send a reminder. We’ll also send one on #{(requested_at + 7.days).to_fs(:day_and_month)}",
+          "You can send a reminder to #{reference.name}. We’ll also send one on #{(requested_at + 7.days).to_fs(:day_and_month)}",
         )
       end
     end
@@ -39,7 +39,7 @@ RSpec.describe CandidateInterface::ReferenceSendReminderComponent, type: :compon
         result = render_inline(described_class.new(reference, action_type: :link))
         expect(result.css('a.govuk-link').text).to include('send a reminder')
         expect(result.text).to include(
-          "You can send a reminder. We’ll also send one on #{(requested_at + 7.days).to_fs(:day_and_month)}",
+          "You can send a reminder to #{reference.name}. We’ll also send one on #{(requested_at + 7.days).to_fs(:day_and_month)}",
         )
       end
     end
