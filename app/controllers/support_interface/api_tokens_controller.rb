@@ -60,7 +60,7 @@ module SupportInterface
     end
 
     def filter_params
-      params.permit(
+      strip_whitespace params.permit(
         :filter_tab,
         :provider_name_or_code,
         :token_name,

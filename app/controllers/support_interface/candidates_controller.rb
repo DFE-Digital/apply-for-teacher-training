@@ -11,7 +11,7 @@ module SupportInterface
                       .includes(application_forms: :application_choices)
                       .order(updated_at: :desc)
 
-      @filter = SupportInterface::CandidatesFilter.new(params:)
+      @filter = SupportInterface::CandidatesFilter.new(params: candidates_filter_params)
 
       if @filter.applied_filters[:q].present?
         @candidates = @candidates.where('CONCAT(email_address) ILIKE ?', "%#{@filter.applied_filters[:q]}%")
@@ -132,6 +132,10 @@ module SupportInterface
     end
 
   private
+
+    def candidates_filter_params
+      strip_whitespace params.permit(:q, :candidate_number)
+    end
 
     def disable_on_production
       return unless HostingEnvironment.production?
