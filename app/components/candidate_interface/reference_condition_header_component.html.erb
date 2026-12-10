@@ -7,6 +7,12 @@
   <% end %>
 <% end %>
 <% if show_extra_content? %>
-  <p class="govuk-body">If the people you have chosen to provide references have not responded yet, you can request another reference. We will also email them to remind them 7, 14 and 28 days after you accepted this offer.</p>
-  <p class="govuk-body govuk-!-margin-bottom-7">Find out more about who you should ask to be a reference on the <%= govuk_link_to('Get Into Teaching website', t('get_into_teaching.url_references'), new_tab: true) %>.</p>
+  <p class="govuk-body">
+    If a person you’ve asked for a reference has not responded after 2 days, you can add a new one.
+    We’ll send reminder emails to them 7, 14 and 28 days after you asked them for a reference.
+  </p>
+
+  <p class="govuk-body govuk-!-margin-bottom-7">
+    Find out more about who you should ask for a reference on the <%= govuk_link_to('Get Into Teaching website', t('get_into_teaching.url_references'), new_tab: true) %>.
+  </p>
 <% end %>

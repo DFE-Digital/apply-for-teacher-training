@@ -1,13 +1,49 @@
-<% if can_send_reminder? %>
+<% if can_send_reminder? && action_type == :button %>
   <%= govuk_button_link_to candidate_interface_references_new_reminder_path(@reference.id) do %>
     <%= t('application_form.references.send_reminder.post_offer_action') %>
     <span class="govuk-visually-hidden"> <%= @reference.name %></span>
   <% end %>
+<% elsif can_send_reminder? && action_type == :link %>
+  <p class="govuk-body">
+    <%= t(
+      'application_form.references.send_reminder.can_send_reminder_html',
+      link: govuk_link_to(
+        t('application_form.references.send_reminder.post_offer_action').downcase,
+        candidate_interface_references_new_reminder_path(@reference.id),
+        visually_hidden_suffix: "to #{@reference.name}",
+      ),
+    ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
+  </p>
+<% elsif reminder_sent_at.nil? %>
+  <p class="govuk-body">
+    <%= t(
+      'application_form.references.send_reminder.first_reminder',
+      remind_again_at: remind_again_at.to_fs(:day_and_month),
+    ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
+  </p>
 <% else %>
   <p class="govuk-body">
-    <%= I18n.t(
+    <%= t(
       'application_form.references.send_reminder.remind_again',
-      remind_again_at: remind_again_at.to_fs(:govuk_date_and_time),
+      remind_again_at: remind_again_at.to_fs(:day_and_month),
     ) %>
+    <% if next_automated_reminder_at.present? %>
+      <%= t(
+        'application_form.references.send_reminder.send_automated_reminder',
+        next_automated_reminder_at: next_automated_reminder_at.to_fs(:day_and_month),
+      ) %>
+    <% end %>
   </p>
 <% end %>
