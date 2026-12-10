@@ -13,7 +13,7 @@
     "jquery": "^4.1.0",
     "lodash.debounce": "^4.0.8",
     "postcss": "^8.5.34",
-    "puppeteer": "^25.19.0",
+    "puppeteer": "^26.0.0",
     "sass": "^1.108.2",
     "stimulus": "^3.2.2"
   },
