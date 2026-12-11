@@ -8,7 +8,7 @@ module SupportInterface
     def index
       authorize nil, :show?, policy_class: SupportInterface::ProviderPolicy
 
-      @filter = SupportInterface::ProvidersFilter.new(params:)
+      @filter = SupportInterface::ProvidersFilter.new(params: filter_params)
 
       providers_scope = @filter.filter_records(
         Provider
@@ -134,6 +134,17 @@ module SupportInterface
     end
 
   private
+
+    def filter_params
+      strip_whitespace params.permit(
+        :q,
+        :no_provider_users,
+        :accredited_provider,
+        provider_types: [],
+        onboarding_stages: [],
+        ratified_by: [],
+      )
+    end
 
     def relationships_params
       params
