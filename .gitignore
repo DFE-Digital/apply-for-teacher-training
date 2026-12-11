@@ -105,3 +105,7 @@ maintenance_page/manifests/maintenance/deployment_maintenance.yml
 
 # Generated as part of DB Backups via Makefile
 sas*.txt
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
