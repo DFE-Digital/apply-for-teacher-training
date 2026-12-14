@@ -766,11 +766,11 @@ RSpec.describe RegisterAPI::SingleApplicationPresenter do
 
       not_included_in_register_api = %w[phase becoming_a_teacher interview_preferences further_information safeguarding_issues_status work_history_breaks phone_number]
 
-      (ApplicationForm::PUBLISHED_FIELDS - %w[postcode equality_and_diversity] - not_included_in_register_api).each do |field|
+      (ApplicationForm::PUBLISHED_FIELDS - %w[postcode equality_and_diversity other_language_details] - not_included_in_register_api).each do |field|
         expect(non_uk_application_form).to have_received(field).at_least(:once)
       end
 
-      (ApplicationForm::PUBLISHED_FIELDS - %w[international_address right_to_work_or_study_details equality_and_diversity immigration_status] - not_included_in_register_api).each do |field|
+      (ApplicationForm::PUBLISHED_FIELDS - %w[international_address right_to_work_or_study_details equality_and_diversity immigration_status other_language_details] - not_included_in_register_api).each do |field|
         expect(application_choice.application_form).to have_received(field).at_least(:once)
       end
     end
