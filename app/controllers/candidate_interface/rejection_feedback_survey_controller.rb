@@ -9,7 +9,7 @@ module CandidateInterface
   private
 
     def application_choice_params
-      ApplicationChoice.find(params.expect(:application_choice))
+      current_candidate.application_choices.find(params.expect(:application_choice))
     end
 
     def helpful_params
