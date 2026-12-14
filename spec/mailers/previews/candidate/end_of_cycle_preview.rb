@@ -77,7 +77,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def respond_to_offer_before_deadline_one_application_choice
-    application_form = FactoryBot.build(:application_form, first_name: 'Bart')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Bart')
     course = FactoryBot.build(:course, provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create(:application_choice, :offer, application_form:, course_option:)
@@ -86,7 +86,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def respond_to_offer_before_deadline_many_application_choices
-    application_form = FactoryBot.build(:application_form, first_name: 'Bart')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Bart')
     course_1 = FactoryBot.build(:course, provider:)
     course_option_1 = FactoryBot.build(:course_option, course: course_1)
     FactoryBot.create(:application_choice, :offer, application_form:, course_option: course_option_1)
@@ -215,7 +215,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def respond_to_offer_before_winter_deadline_one_application_choice
-    application_form = FactoryBot.build(:application_form, first_name: 'Bart')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Bart')
     course = FactoryBot.build(:course, start_date: "01/01/#{RecruitmentCycleTimetable.current_year + 1}", provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create(:application_choice, :offer, application_form:, course_option:)
@@ -224,7 +224,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def respond_to_offer_before_winter_deadline_many_application_choices
-    application_form = FactoryBot.build(:application_form, first_name: 'Bart')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Bart')
     course_1 = FactoryBot.build(:course, start_date: "01/01/#{RecruitmentCycleTimetable.current_year + 1}", provider:)
     course_option_1 = FactoryBot.build(:course_option, course: course_1)
     FactoryBot.create(:application_choice, :offer, application_form:, course_option: course_option_1)
@@ -236,7 +236,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def decline_by_default_explainer_one_application_choice
-    application_form = FactoryBot.build(:application_form, first_name: 'Lisa')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Lisa')
     course = FactoryBot.build(:course, provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create(:application_choice, :declined_by_default, application_form:, course_option:)
@@ -245,7 +245,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def decline_by_default_explainer_many_application_choices
-    application_form = FactoryBot.build(:application_form, first_name: 'Lisa')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Lisa')
     course = FactoryBot.build(:course, provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create_list(:application_choice, 2, :declined_by_default, application_form:, course_option:)
@@ -254,7 +254,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def winter_decline_by_default_explainer_one_application_choice
-    application_form = FactoryBot.build(:application_form, first_name: 'Lisa')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Lisa')
     course = FactoryBot.build(:course, start_date: "01/01/#{RecruitmentCycleTimetable.current_year + 1}", provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create(:application_choice, :declined_by_default, application_form:, course_option:)
@@ -263,7 +263,7 @@ class Candidate::EndOfCyclePreview < ActionMailer::Preview
   end
 
   def winter_decline_by_default_explainer_many_application_choices
-    application_form = FactoryBot.build(:application_form, first_name: 'Lisa')
+    application_form = FactoryBot.build(:application_form, :submitted, first_name: 'Lisa')
     course = FactoryBot.build(:course, start_date: "01/01/#{RecruitmentCycleTimetable.current_year + 1}", provider:)
     course_option = FactoryBot.build(:course_option, course:)
     FactoryBot.create_list(:application_choice, 2, :declined_by_default, application_form:, course_option:)
