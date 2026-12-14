@@ -254,5 +254,13 @@ RSpec.describe CandidateAPIData do
         end
       end
     end
+
+    describe '#other_languages' do
+      let(:application_form) { create(:application_form, :minimum_info, other_language_details: 'Some information here about the other languages I speak') }
+
+      it 'is null' do
+        expect(presenter.candidate[:english_language_qualifications]).to be_nil
+      end
+    end
   end
 end

@@ -267,8 +267,9 @@ components:
           type: string
           maxLength: 10240
           nullable: true
-          description: Details of the candidate’s fluency in other languages
-          example: I am bilingual in Finnish and English
+          deprecated: true
+          description: Prior to May 2022, this field contained details of the candidate’s fluency in other languages.
+            It is now null for all applications.
         disability_disclosure:
           type: string
           maxLength: 10240

@@ -30,7 +30,7 @@ module CandidateAPIData
       fee_payer: provisional_fee_payer_status,
       english_main_language: application_form.english_main_language,
       english_language_qualifications: application_form.english_language_qualification_details,
-      other_languages: application_form.other_language_details,
+      other_languages: nil,
       disability_disclosure: application_form.disability_disclosure,
     }
   end
