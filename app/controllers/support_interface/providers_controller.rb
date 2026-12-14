@@ -127,7 +127,7 @@ module SupportInterface
           'sites.address_line4',
           'sites.postcode',
           'courses.recruitment_cycle_year',
-        ).order('courses.recruitment_cycle_year DESC', 'sites.name'),
+        ).order('courses.recruitment_cycle_year DESC', 'sites.name').distinct,
       )
       @pagy, @sites = pagy(sites, limit: PAGY_PER_PAGE)
     end
