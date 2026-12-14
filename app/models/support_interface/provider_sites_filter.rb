@@ -14,7 +14,7 @@ module SupportInterface
           type: :checkboxes,
           heading: 'Recruitment cycle',
           name: 'recruitment_cycle',
-          options: RecruitmentCycleTimetable.years_visible_in_support.sort.map do |year|
+          options: RecruitmentCycleTimetable.years_visible_in_support.sort.reverse.map do |year|
             {
               value: year,
               label: year,
