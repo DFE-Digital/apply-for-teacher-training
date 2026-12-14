@@ -114,6 +114,22 @@ module SupportInterface
       @provider = Provider.includes(:courses, :sites).find(params.expect(:provider_id))
 
       authorize @provider, :show?, policy_class: SupportInterface::ProviderPolicy
+
+      @filter = SupportInterface::ProviderSitesFilter.new(params: sites_filter_params)
+      sites = @filter.filter_records(
+        @provider.sites.joins(:courses).select(
+          'sites.id',
+          'sites.name',
+          'sites.code',
+          'sites.address_line1',
+          'sites.address_line2',
+          'sites.address_line3',
+          'sites.address_line4',
+          'sites.postcode',
+          'courses.recruitment_cycle_year',
+        ).order('courses.recruitment_cycle_year DESC', 'sites.name').distinct,
+      )
+      @pagy, @sites = pagy(sites, limit: PAGY_PER_PAGE)
     end
 
     def history
@@ -144,6 +160,10 @@ module SupportInterface
         onboarding_stages: [],
         ratified_by: [],
       )
+    end
+
+    def sites_filter_params
+      strip_whitespace params.permit(:name, :code, :postcode, recruitment_cycle: [])
     end
 
     def relationships_params
