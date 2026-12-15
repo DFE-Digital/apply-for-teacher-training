@@ -1,0 +1,14 @@
+en:
+  support_interface:
+    application_forms:
+      safeguarding_issues:
+        interruption:
+          title: You must have a valid reason for viewing this safeguarding declaration
+          only_view_if_need_to:
+            This safeguarding declaration contains confidential information.
+            You should only view it if you need to as part of your work.
+          access_will_be_logged: Your access will be logged.
+          view_safeguarding_declaration: View safeguarding declaration
+          cancel: Cancel
+        show:
+          title: Safeguarding declaration

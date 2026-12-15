@@ -2,6 +2,8 @@ module SupportInterface
   class SafeguardingIssuesComponent < ApplicationComponent
     attr_reader :message, :current_user
 
+    delegate :has_safeguarding_issues_to_declare?, to: :@application_form
+
     def initialize(application_form:, current_user:)
       @application_form = application_form
       @current_user = current_user

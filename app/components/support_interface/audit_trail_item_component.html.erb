@@ -11,7 +11,17 @@
       <% changes.each do |change| %>
         <% summary_list.with_row do |summary_list_row| %>
           <% summary_list_row.with_key { change.attribute } %>
-          <% summary_list_row.with_value { change.formatted_values } %>
+          <% summary_list_row.with_value do %>
+            <% if change.formatted_values.is_a?(Hash) %>
+              <% if change.formatted_values[:type] == 'link' %>
+                <%= change.formatted_values[:original] %>
+                <%= change.formatted_values[:join] %>
+                <%= govuk_link_to(change.formatted_values[:link_text], change.formatted_values[:link_href]) %>
+              <% end %>
+            <% else %>
+              <%= change.formatted_values %>
+            <% end %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

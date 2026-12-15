@@ -1,0 +1,16 @@
+<% content_for :browser_title, t('.title') %>
+<% content_for :before_content, govuk_back_link_to(
+  support_interface_application_form_safeguarding_issues_interruption_path(
+    @application_form,
+  ),
+) %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">
+      <%= t('.title') %>
+    </h1>
+
+    <%= render SupportInterface::SafeguardingReviewComponent.new(application_form: @application_form) %>
+  </div>
+</div>
