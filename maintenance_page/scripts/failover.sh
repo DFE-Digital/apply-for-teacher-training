@@ -22,6 +22,9 @@ kubectl -n ${NAMESPACE} apply -f maintenance_page/manifests/${CONFIG}/ingress_ma
 echo Configure external ingress to point at the maintenance app
 kubectl -n ${NAMESPACE} apply -f maintenance_page/manifests/${CONFIG}/ingress_external_to_maintenance.yml
 
+echo Configure external education.gov.uk ingress to point at the maintenance app
+kubectl -n ${NAMESPACE} apply -f maintenance_page/manifests/${CONFIG}/ingress_external_education_to_maintenance.yml
+
 echo Configure internal ingress to point at the maintenance app
 kubectl -n ${NAMESPACE} apply -f maintenance_page/manifests/${CONFIG}/ingress_internal_to_maintenance.yml
 
