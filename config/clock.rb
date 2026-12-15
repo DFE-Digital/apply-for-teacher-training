@@ -94,9 +94,9 @@ class Clock
     TeacherTrainingPublicAPI::SyncAllProvidersAndCoursesWorker.perform_later(false)
   end
 
-  every(7.days, 'SyncPreviousYearProvidersAndCourses::FullSyncWorker', at: 'Sunday 00:59') do
-    SyncPreviousYearProvidersAndCourses::FullSyncWorker.perform_later
-  end
+  # every(7.days, 'SyncPreviousYearProvidersAndCourses::FullSyncWorker', at: 'Sunday 00:59') do
+  #   SyncPreviousYearProvidersAndCourses::FullSyncWorker.perform_later
+  # end
 
   every(7.days, 'EndOfCycle::NextYearFullSync', at: 'Friday 00:05') { EndOfCycle::NextYearFullSync.perform_later }
 
