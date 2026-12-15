@@ -25,7 +25,7 @@
     <%= message %>
   </p>
 
-  <% if has_safeguarding_issues_to_declare? %>
+  <% if has_safeguarding_issues_to_declare? && SupportInterface::CandidatePolicy.new(current_user, @application_form.candidate).edit? %>
     <p class="govuk-body">
       <%= govuk_link_to(
         t('support_interface.safeguarding_issues_component.view_safeguarding_declaration'),
