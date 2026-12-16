@@ -321,8 +321,8 @@ namespace :support_interface, path: '/support' do
     resources :support_users, only: %i[index new create show edit update], path: :support do
       collection do
         get :roles
-        get :confidential_data_requests
-        get :accessing_safeguarding_information
+        get 'confidential-data-requests' => 'support_users#confidential_data_requests', as: :confidential_data_requests
+        get 'accessing-safeguarding-information' => 'support_users#accessing_safeguarding_information', as: :accessing_safeguarding_information
       end
     end
 
