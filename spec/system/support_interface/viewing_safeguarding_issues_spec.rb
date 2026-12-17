@@ -92,7 +92,7 @@ private
 
   def then_i_see_the_safeguarding_interruption_page
     expect(page).to have_current_path(
-        support_interface_application_form_safeguarding_issues_interruption_path(@application_form),
+      support_interface_application_form_safeguarding_issues_interruption_path(@application_form),
     )
     expect(page).to have_element(:h1, text: 'You must have a valid reason for viewing this safeguarding declaration')
     expect(page).to have_element(
