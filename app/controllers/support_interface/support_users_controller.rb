@@ -99,12 +99,14 @@ module SupportInterface
     def accessing_safeguarding_information
       authorize(@support_user, :show?, policy_class: SupportInterface::SupportUserPolicy)
 
-      @audits = Audited::Audit.where(
+      audits = Audited::Audit.where(
         auditable_type: 'ApplicationForm',
         action: 'update',
         user_type: 'SupportUser',
         comment: ACCESSING_SAFEGUARDING_INFORMATION,
       ).order(created_at: :desc)
+
+      @pagy, @audits = pagy(audits)
     end
 
   private
