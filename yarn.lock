@@ -2660,11 +2660,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@puppeteer/browsers@npm:3.3.1":
-  version: 3.3.1
-  resolution: "@puppeteer/browsers@npm:3.3.1"
+"@puppeteer/browsers@npm:3.3.2":
+  version: 3.3.2
+  resolution: "@puppeteer/browsers@npm:3.3.2"
   dependencies:
-    modern-tar: "npm:^0.8.6"
+    modern-tar: "npm:^0.8.7"
     yargs: "npm:^18.0.0"
   peerDependencies:
     proxy-agent: ">=8.0.1"
@@ -2676,7 +2676,7 @@ __metadata:
       optional: true
   bin:
     browsers: lib/main-cli.js
-  checksum: 10c0/f7f850f0f36d6c490967e10632ffbbea7a239069afbade7d223b1cdccb88fc3b33ad50e0e74defd12ac25576152322c8e0a043f2a76bdae5bb61ffbc692882c8
+  checksum: 10c0/8ce8ce497c5497c4b233b424690818cea327efc098b917605653b157955357da826ef8a342a1bb4aecfaebe99bcc86fe6d5635150c20ff36e168c223e7fb3268
   languageName: node
   linkType: hard
 
@@ -3161,7 +3161,7 @@ __metadata:
     lodash.debounce: "npm:^4.0.8"
     postcss: "npm:^8.5.34"
     prettier: "npm:^3.10.2"
-    puppeteer: "npm:^26.0.0"
+    puppeteer: "npm:^26.1.0"
     sass: "npm:^1.109.0"
     standard: "npm:^17.1.2"
     stimulus: "npm:^3.2.2"
@@ -3885,10 +3885,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"devtools-protocol@npm:0.0.1724436":
-  version: 0.0.1724436
-  resolution: "devtools-protocol@npm:0.0.1724436"
-  checksum: 10c0/9624cff6cafd097e903cfca016d3fb4b6eaa60b0af4d7f43893a8acafe20f0871dfc952db4cf57af5708e2233c9e942ff06f7de52b080809bd5a936fd3f06584
+"devtools-protocol@npm:0.0.1734725":
+  version: 0.0.1734725
+  resolution: "devtools-protocol@npm:0.0.1734725"
+  checksum: 10c0/422090e9df8fd65c7c418f9fe9b42a92c46bbe1d8595b9a1e2523313fb4bfcbd3fd2cf09bf101fc83a574618e13274e91c0d82a8dde60261ebc51ac3f8994ac3
   languageName: node
   linkType: hard
 
@@ -6363,10 +6363,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"modern-tar@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "modern-tar@npm:0.8.6"
-  checksum: 10c0/d04756042d2aaca9795a97cdb74ac38974fc501a23f6fc54ec0027083fc60a8a5e5b7c7ce89d99b81f9e7f59cb2cbdc73c2fb861acc82f8bec1ca6c86717b48b
+"modern-tar@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "modern-tar@npm:0.8.7"
+  checksum: 10c0/9650417cebf05c9b570a1e493f50ed0de38dd08b14feb8e671527fc8e2957318416db163bb21fe11837316f7f15655df62feb16bb2dc29b292409ae3bc93d8c1
   languageName: node
   linkType: hard
 
@@ -6978,33 +6978,33 @@ __metadata:
   languageName: node
   linkType: hard
 
-"puppeteer-core@npm:26.0.0":
-  version: 26.0.0
-  resolution: "puppeteer-core@npm:26.0.0"
+"puppeteer-core@npm:26.1.0":
+  version: 26.1.0
+  resolution: "puppeteer-core@npm:26.1.0"
   dependencies:
-    "@puppeteer/browsers": "npm:3.3.1"
+    "@puppeteer/browsers": "npm:3.3.2"
     chromium-bidi: "npm:157.0.8090-0"
-    devtools-protocol: "npm:0.0.1724436"
+    devtools-protocol: "npm:0.0.1734725"
     typed-query-selector: "npm:^2.12.4"
     webdriver-bidi-protocol: "npm:1.0.2"
-    ws: "npm:^8.23.0"
-  checksum: 10c0/7bc5a09cb1e56539d40745ebcf6bff99e6d07965787763ee96263590730ad69a795f9ab95fce843991f89e8f0caa2e3d9ba976db43a25edf466c92225c9ecd3c
+    ws: "npm:^8.23.1"
+  checksum: 10c0/026eb8b7490f5e8473ca34e4a070a8bba2f8f1d3bbf6d797376354ef55459af7354bc9b502b7ff638415d381ffc76982e1593c727348590239ae6677bc9a0ed4
   languageName: node
   linkType: hard
 
-"puppeteer@npm:^26.0.0":
-  version: 26.0.0
-  resolution: "puppeteer@npm:26.0.0"
+"puppeteer@npm:^26.1.0":
+  version: 26.1.0
+  resolution: "puppeteer@npm:26.1.0"
   dependencies:
-    "@puppeteer/browsers": "npm:3.3.1"
+    "@puppeteer/browsers": "npm:3.3.2"
     chromium-bidi: "npm:157.0.8090-0"
-    devtools-protocol: "npm:0.0.1724436"
+    devtools-protocol: "npm:0.0.1734725"
     lilconfig: "npm:^3.1.5"
-    puppeteer-core: "npm:26.0.0"
+    puppeteer-core: "npm:26.1.0"
     typed-query-selector: "npm:^2.12.4"
   bin:
     puppeteer: lib/puppeteer/node/cli.js
-  checksum: 10c0/d5b72cf60f7750cc1df579851a2b71f205bdab534f6fc6d798e5b969563d2006a86a58204ef5ca61c792a7f66ff2456653521d601d41bd86f9365e2942c131a0
+  checksum: 10c0/6c41fe0b85d11ba9986c3a3ec012bbb74602276a9a3eae7c01027a13ffd4566056fe5a75eb163969b131b2e648c3e24ebe6dfa44e1987f56a6ee0092fa15b738
   languageName: node
   linkType: hard
 
@@ -8502,9 +8502,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^8.23.0":
-  version: 8.23.0
-  resolution: "ws@npm:8.23.0"
+"ws@npm:^8.23.1":
+  version: 8.23.2
+  resolution: "ws@npm:8.23.2"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -8513,7 +8513,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10c0/1de9b70701c03cdb1b22abd17a1488dc6d22b4dc36a8c32b173d955356ea3634e78aea8ec734a78201dbb34f5a402d9603df32ef267bd477228cd54ae158e2f8
+  checksum: 10c0/ed6dbe8af82a68ee3cd4229ad39cd2f292543e179d0625cdb937bcc7aa9ac1978c03379c62656ed1e70c9034ad87daa839b2e2bc835bf3249ec16800addf084e
   languageName: node
   linkType: hard
 
