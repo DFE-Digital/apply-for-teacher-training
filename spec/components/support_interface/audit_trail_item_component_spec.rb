@@ -222,7 +222,7 @@ RSpec.describe SupportInterface::AuditTrailItemComponent do
         expect(rendered_component.text).to include('View safeguarding declaration')
         expect(rendered_component).to have_link(
           'View safeguarding declaration',
-          href: support_interface_application_form_safeguarding_issues_path(application_form_id: application_form.id),
+          href: support_interface_application_form_safeguarding_issues_interruption_path(application_form_id: application_form.id),
         )
         expect(rendered_component.text).not_to include(application_form.safeguarding_issues)
       end
@@ -243,7 +243,7 @@ RSpec.describe SupportInterface::AuditTrailItemComponent do
         expect(rendered_component.text).to include('View safeguarding declaration')
         expect(rendered_component).to have_link(
           'View safeguarding declaration',
-          href: support_interface_application_form_safeguarding_issues_path(application_form_id: application_form.id),
+          href: support_interface_application_form_safeguarding_issues_interruption_path(application_form_id: application_form.id),
         )
         expect(rendered_component.text).not_to include(application_form.safeguarding_issues)
       end
@@ -264,7 +264,7 @@ RSpec.describe SupportInterface::AuditTrailItemComponent do
         expect(rendered_component.text).to include('View safeguarding declaration')
         expect(rendered_component).to have_link(
           'View safeguarding declaration',
-          href: support_interface_application_form_safeguarding_issues_path(application_form_id: application_form.id),
+          href: support_interface_application_form_safeguarding_issues_interruption_path(application_form_id: application_form.id),
         )
         expect(rendered_component.text).not_to include(application_form.safeguarding_issues)
       end

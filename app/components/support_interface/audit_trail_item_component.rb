@@ -142,7 +142,7 @@ module SupportInterface
 
       def safeguarding_issues_values
         link_href = if audit&.auditable_type == 'ApplicationForm' && audit&.auditable_id.present?
-                      support_interface_application_form_safeguarding_issues_path(application_form_id: audit.auditable_id)
+                      support_interface_application_form_safeguarding_issues_interruption_path(application_form_id: audit.auditable_id)
                     end
         if link_href.present? && values.is_a?(String)
           {
