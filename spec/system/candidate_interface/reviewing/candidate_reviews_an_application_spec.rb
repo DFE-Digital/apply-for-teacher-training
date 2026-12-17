@@ -65,7 +65,12 @@ private
   end
 
   def and_i_have_an_unsubmitted_application_choice
-    @application_choice = create(:application_choice, status: 'unsubmitted', application_form: @application_form)
+    @application_choice = create(
+      :application_choice,
+      :unsubmitted,
+      application_form: @application_form,
+      visa_explanation: 'expires_after_course',
+    )
     @course = @application_choice.course
     @course.update!(can_sponsor_student_visa: true, funding_type: 'fee', fee_domestic: 9000, fee_international: 16000)
     @provider = @application_choice.provider
@@ -73,7 +78,12 @@ private
 
   def and_i_have_an_unsubmitted_application_choice_for_physics
     @physics_subject = create(:subject, name: 'Physics', code: 'F3')
-    @application_choice = create(:application_choice, status: 'unsubmitted', application_form: @application_form)
+    @application_choice = create(
+      :application_choice,
+      :unsubmitted,
+      application_form: @application_form,
+      visa_explanation: 'expires_after_course',
+    )
     @course = @application_choice.course
     @course.subjects << @physics_subject
     @course.update!(can_sponsor_student_visa: true, funding_type: 'fee', fee_domestic: 9000, fee_international: 16000)
@@ -82,7 +92,12 @@ private
 
   def and_i_have_an_unsubmitted_application_choice_for_french
     @french_subject = create(:subject, name: 'French', code: '15')
-    @application_choice = create(:application_choice, status: 'unsubmitted', application_form: @application_form)
+    @application_choice = create(
+      :application_choice,
+      :unsubmitted,
+      application_form: @application_form,
+      visa_explanation: 'expires_after_course',
+    )
     @course = @application_choice.course
     @course.subjects << @french_subject
     @course.update!(can_sponsor_student_visa: true, funding_type: 'fee', fee_domestic: 9000, fee_international: 16000)
