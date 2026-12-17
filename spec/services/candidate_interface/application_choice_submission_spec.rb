@@ -107,6 +107,51 @@ RSpec.describe CandidateInterface::ApplicationChoiceSubmission do
       end
     end
 
+    context 'when a candidate adds student visa details after selecting a non-sponsoring course' do
+      let(:course) do
+        create(
+          :course,
+          :open,
+          can_sponsor_student_visa: false,
+          can_sponsor_skilled_worker_visa: false,
+        )
+      end
+      let(:application_form) do
+        create(
+          :application_form,
+          :completed,
+          :with_degree,
+          first_nationality: 'American',
+          efl_completed: true,
+          right_to_work_or_study: nil,
+          immigration_status: nil,
+        )
+      end
+      let(:application_choice) do
+        create(
+          :application_choice,
+          :unsubmitted,
+          course_option: create(:course_option, course:),
+          application_form:,
+        )
+      end
+
+      it 'requires a visa explanation when submitting the existing draft' do
+        application_choice
+        application_form.update!(
+          right_to_work_or_study: 'yes',
+          immigration_status: 'student_visa',
+          visa_expired_at: course.start_date + 10.months,
+        )
+
+        expect(application_choice.visa_expires_soon?).to be(false)
+        expect(application_choice_submission).not_to be_valid
+        expect(application_choice_submission.errors[:application_choice].first).to include(
+          'You need to provide an explanation regarding your visa expiry date',
+        )
+      end
+    end
+
     context 'incomplete_undergraduate_course_details validation' do
       let(:course) do
         create(
