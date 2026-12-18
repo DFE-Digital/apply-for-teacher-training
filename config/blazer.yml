@@ -2,3 +2,6 @@ data_sources:
   main:
     url: <%= Rails.configuration.x.read_only_database_url %>
 override_csp: true
+user_class: SupportUser
+user_method: current_user
+user_name: email_address
