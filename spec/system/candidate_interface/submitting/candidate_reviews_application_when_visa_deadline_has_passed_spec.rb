@@ -11,26 +11,6 @@ RSpec.describe 'Candidate review application when visa deadline has passed' do
     and_i_can_delete_my_application_choice
   end
 
-  scenario 'Candidate has a student visa', time: mid_cycle do
-    given_i_have_a_student_visa
-    given_have_a_draft_application_for_a_course_with_a_visa_sponsorship_application_deadline_in_the_past
-    and_i_am_signed_in
-
-    when_i_view_my_application_choice
-    then_i_see_the_warning_text
-    and_i_can_delete_my_application_choice
-  end
-
-  scenario 'Candidate has a skilled worker visa', time: mid_cycle do
-    given_i_have_a_skilled_worker_visa
-    given_have_a_draft_application_for_a_course_with_a_visa_sponsorship_application_deadline_in_the_past
-    and_i_am_signed_in
-
-    when_i_view_my_application_choice
-    then_i_see_the_warning_text
-    and_i_can_delete_my_application_choice
-  end
-
 private
 
   def given_have_a_draft_application_for_a_course_with_a_visa_sponsorship_application_deadline_in_the_past

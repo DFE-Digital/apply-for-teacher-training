@@ -106,7 +106,6 @@ class ApplicationForm < ApplicationRecord
   scope :domestic, -> { where(first_nationality: %w[British Irish]) }
   scope :requires_visa_sponsorship, lambda {
     where(right_to_work_or_study: 'no')
-      .or(ApplicationForm.where(right_to_work_or_study: 'yes', immigration_status: VISAS_REQUIRING_SPONSORSHIP))
   }
 
   normalizes :first_name, :last_name, with: ->(value) { value.strip }
@@ -148,7 +147,7 @@ class ApplicationForm < ApplicationRecord
 
   CONTINUOUS_APPLICATIONS_CYCLE_YEAR = 2024
 
-  VISAS_REQUIRING_SPONSORSHIP = %w[student_visa skilled_worker_visa].freeze
+  STUDENT_OR_SKILLED_WORKER_VISAS = %w[student_visa skilled_worker_visa].freeze
 
   def personal_information_section_valid?
     CandidateInterface::PersonalDetailsForm.build_from_application(self).valid? &&
@@ -784,11 +783,11 @@ class ApplicationForm < ApplicationRecord
   end
 
   def requires_visa_sponsorship?
-    right_to_work_or_study_no? || student_or_skilled_worker_visa?
+    right_to_work_or_study_no?
   end
 
   def student_or_skilled_worker_visa?
-    right_to_work_or_study_yes? && immigration_status.in?(VISAS_REQUIRING_SPONSORSHIP)
+    right_to_work_or_study_yes? && immigration_status.in?(STUDENT_OR_SKILLED_WORKER_VISAS)
   end
 
   def already_applied_course_ids

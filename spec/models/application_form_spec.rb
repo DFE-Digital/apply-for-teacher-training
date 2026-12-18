@@ -1841,9 +1841,9 @@ RSpec.describe ApplicationForm do
       expect(requires_visa_sponsorship_scope).to include(no_right_to_work)
     end
 
-    it 'includes applications that have the right to work or study through student or skilled worker visas' do
-      expect(requires_visa_sponsorship_scope).to include(student)
-      expect(requires_visa_sponsorship_scope).to include(skilled_worker)
+    it 'does not include applications that have the right to work or study through student or skilled worker visas' do
+      expect(requires_visa_sponsorship_scope).not_to include(student)
+      expect(requires_visa_sponsorship_scope).not_to include(skilled_worker)
     end
 
     it 'excludes applications who have other visas' do
@@ -1858,12 +1858,12 @@ RSpec.describe ApplicationForm do
       expect(application_form.requires_visa_sponsorship?).to be true
     end
 
-    it 'is true if candidate has a skilled worker or student visa' do
+    it 'is false if candidate has a skilled worker or student visa' do
       student_application_form = build_stubbed(:application_form, right_to_work_or_study: 'yes', immigration_status: 'student_visa')
       skilled_worker_application_form = build_stubbed(:application_form, right_to_work_or_study: 'yes', immigration_status: 'skilled_worker_visa')
 
-      expect(student_application_form.requires_visa_sponsorship?).to be true
-      expect(skilled_worker_application_form.requires_visa_sponsorship?).to be true
+      expect(student_application_form.requires_visa_sponsorship?).to be false
+      expect(skilled_worker_application_form.requires_visa_sponsorship?).to be false
     end
 
     it 'is false if candidate has other kind of visa' do
