@@ -10,7 +10,7 @@
       { name: 'Recruitment cycles', url: support_interface_recruitment_cycle_timetables_path }
     end,
     if SupportInterface::SupportUserPolicy.new(current_support_user, nil).index?
-      { name: 'Support users', url: support_interface_support_users_path, current: ['support/confidential_data_requests', 'support/accessing_safeguarding_information'].any? { |path| request.path.include?(path) } }
+      { name: 'Support users', url: support_interface_support_users_path, current: ['support/confidential-data-requests', 'support/accessing-safeguarding-information'].any? { |path| request.path.include?(path) } }
     end,
     if SupportInterface::ServiceBannerPolicy.new(current_support_user, nil).show?
       { name: 'Service banners', url: support_interface_service_banners_path, current: request.path.include?('/support/settings/service-banners') }
@@ -26,7 +26,7 @@
     end,
     { name: 'Tasks', url: support_interface_tasks_path },
     if SupportInterface::SupportUserPolicy.new(current_support_user, nil).index?
-      { name: 'Support users', url: support_interface_support_users_path, current: ['support/confidential_data_requests', 'support/accessing_safeguarding_information'].any? { |path| request.path.include?(path) } }
+      { name: 'Support users', url: support_interface_support_users_path, current: ['support/confidential-data-requests', 'support/accessing-safeguarding-information'].any? { |path| request.path.include?(path) } }
     end,
     if SupportInterface::ServiceBannerPolicy.new(current_support_user, nil).show?
       { name: 'Service banners', url: support_interface_service_banners_path, current: request.path.include?('/support/settings/service-banners') }
