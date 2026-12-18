@@ -12,9 +12,11 @@ module EndOfCycle
     end
 
     def relation
-      application_form_ids = ApplicationChoice.course_starts_after_september(RecruitmentCycleTimetable.previous_year)
-                                              .where(status: 'offer')
-                                              .pluck(:application_form_id).uniq
+      application_form_ids = ApplicationChoice.where(
+        status: 'offer',
+        current_recruitment_cycle_year: RecruitmentCycleTimetable.previous_year,
+      ).pluck(:application_form_id).uniq
+
       ApplicationForm.where(id: application_form_ids)
     end
 

@@ -21,11 +21,7 @@ module EndOfCycle
 
     def application_choices_to_decline
       if run_winter_decline_by_default?
-        @application_form
-          .application_choices
-          .course_starts_after_september(
-            @application_form.recruitment_cycle_year,
-          )
+        @application_form.application_choices
       else
         @application_form
           .application_choices

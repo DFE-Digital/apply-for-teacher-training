@@ -11,15 +11,25 @@ RSpec.describe EndOfCycle::CancelReferenceRequestsWorker do
       course_option: build(:course_option, course: september_course),
     )
   end
-  let(:january_application_choice) do
+  let(:rejected_january_application_choice) do
     create(
       :application_choice,
+      :rejected_by_default,
+      current_recruitment_cycle_year: year - 1,
+      course_option: build(:course_option, course: january_course),
+    )
+  end
+  let(:declined_january_application_choice) do
+    create(
+      :application_choice,
+      :declined_by_default,
       current_recruitment_cycle_year: year - 1,
       course_option: build(:course_option, course: january_course),
     )
   end
   let(:september_reference) { create(:reference, :feedback_requested, application_form: september_application_choice.application_form) }
-  let(:january_reference) { create(:reference, :feedback_requested, application_form: january_application_choice.application_form) }
+  let(:rejected_january_reference) { create(:reference, :feedback_requested, application_form: rejected_january_application_choice.application_form) }
+  let(:declined_january_reference) { create(:reference, :feedback_requested, application_form: declined_january_application_choice.application_form) }
   let(:not_requested_reference) { create(:reference, :not_requested_yet) }
   let(:feedback_refused_reference) { create(:reference, :feedback_refused) }
   let(:email_bounced_reference) { create(:reference, :email_bounced) }
@@ -28,7 +38,8 @@ RSpec.describe EndOfCycle::CancelReferenceRequestsWorker do
 
   before do
     september_reference
-    january_reference
+    rejected_january_reference
+    declined_january_reference
     not_requested_reference
     feedback_refused_reference
     email_bounced_reference
@@ -60,7 +71,9 @@ RSpec.describe EndOfCycle::CancelReferenceRequestsWorker do
 
       it 'enqueues secondary worker for references with requested feedback, with a January course' do
         allow(instance).to receive(:run_winter_cancel_reference_requests?).and_return(true)
-        expect { instance.perform }.to enqueue_job(EndOfCycle::CancelReferenceRequestsSecondaryWorker).with([january_reference.id])
+        expect { instance.perform }.to enqueue_job(EndOfCycle::CancelReferenceRequestsSecondaryWorker).with(
+          [rejected_january_reference.id, declined_january_reference.id],
+        )
       end
     end
   end

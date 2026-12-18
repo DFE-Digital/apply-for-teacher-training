@@ -28,7 +28,7 @@ RSpec.describe EndOfCycle::DeclineByDefaultService do
       expect(jan_choice.declined_by_default).to be(false)
     end
 
-    it 'only declines application choices in offer states on courses after September', time: after_winter_decline_by_default do
+    it 'declines application choices in offer states from the previous recruitment cycle', time: after_winter_decline_by_default do
       application_form = create(:application_form, recruitment_cycle_year: RecruitmentCycleTimetable.previous_year)
       inactive_choice = create(:application_choice, :inactive, application_form:, current_recruitment_cycle_year: application_form.recruitment_cycle_year)
       interviewing_choice = create(:application_choice, :interviewing, application_form:, current_recruitment_cycle_year: application_form.recruitment_cycle_year)
@@ -49,8 +49,8 @@ RSpec.describe EndOfCycle::DeclineByDefaultService do
       expect(awaiting_decision_choice.reload.status).to eq('awaiting_provider_decision')
       expect(awaiting_decision_choice.declined_by_default).to be(false)
 
-      expect(sept_offered_choice.reload.status).to eq('offer')
-      expect(sept_offered_choice.declined_by_default).to be(false)
+      expect(sept_offered_choice.reload.status).to eq('declined')
+      expect(sept_offered_choice.declined_by_default).to be(true)
 
       expect(jan_choice.reload.status).to eq('declined')
       expect(jan_choice.declined_by_default).to be(true)

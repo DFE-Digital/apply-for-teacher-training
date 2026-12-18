@@ -222,14 +222,12 @@ RSpec.describe ApplicationChoice do
       may_choice
     end
 
-    it 'returns application choices associated with courses starting after september' do
+    it 'returns application choices associated with courses starting after september in the given recruitment cycle year' do
       expect(
         described_class.course_starts_after_september(current_recruitment_cycle_year),
       ).to contain_exactly(
         october_choice,
         january_choice,
-        may_choice,
-        duplicated_january_choice,
       )
     end
   end

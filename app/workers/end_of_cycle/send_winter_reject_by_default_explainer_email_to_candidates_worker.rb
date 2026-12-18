@@ -13,8 +13,10 @@ module EndOfCycle
     end
 
     def relation
-      ids = ApplicationChoice.course_starts_after_september(timetable.recruitment_cycle_year)
-              .where(rejected_by_default: true)
+      ids = ApplicationChoice
+              .rejected_by_default
+              .where(current_recruitment_cycle_year: timetable.recruitment_cycle_year)
+              .where('rejected_at >= ?', timetable.winter_reject_by_default_at)
               .pluck(:application_form_id).uniq
       ApplicationForm
         .joins(:candidate).merge(Candidate.for_transaction_emails)

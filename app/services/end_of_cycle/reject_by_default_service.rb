@@ -21,8 +21,9 @@ module EndOfCycle
       @application_choices_to_reject ||= if run_winter_reject_by_default?
                                            @application_form
                                              .application_choices
-                                             .course_starts_after_september(
-                                               previous_timetable.recruitment_cycle_year,
+                                             .where(
+                                               status: EndOfCycle::RejectByDefaultService::REJECTABLE_STATUSES,
+                                               current_recruitment_cycle_year: previous_timetable.recruitment_cycle_year,
                                              )
                                          else
                                            @application_form
