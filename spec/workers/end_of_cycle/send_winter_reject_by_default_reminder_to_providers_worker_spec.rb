@@ -26,52 +26,12 @@ RSpec.describe EndOfCycle::SendWinterRejectByDefaultReminderToProvidersWorker do
         travel_temporarily_to(email_send_date) do
           allow(instance).to receive(:send_email?).and_return(true)
 
-          september_course = create(:course, recruitment_cycle_year: previous_year, start_date: Date.parse("01/09/#{previous_year}"))
-          _inactive_application = create(:application_choice,
-                                         :inactive,
-                                         current_recruitment_cycle_year: previous_year,
-                                         course_option: create(:course_option, course: september_course))
-          _interview_application = create(
-            :application_choice,
-            :interviewing,
-            current_recruitment_cycle_year: previous_year,
-            course_option: create(:course_option, course: september_course),
-          )
-          _awaiting_application = create(
-            :application_choice,
-            :awaiting_provider_decision,
-            current_recruitment_cycle_year: previous_year,
-            course_option: create(:course_option, course: september_course),
-          )
-
-          january_course = create(:course, recruitment_cycle_year: previous_year, start_date: Date.parse("01/01/#{previous_year + 1}"))
-          _jan_inactive_application = create(
-            :application_choice,
-            :inactive,
-            current_recruitment_cycle_year: previous_year,
-            course_option: create(:course_option, course: january_course),
-          )
-          _jan_interview_application = create(
-            :application_choice,
-            :interviewing,
-            current_recruitment_cycle_year: previous_year,
-            course_option: create(:course_option, course: january_course),
-          )
-          _jan_awaiting_application = create(
-            :application_choice,
-            :awaiting_provider_decision,
-            current_recruitment_cycle_year: previous_year,
-            course_option: create(:course_option, course: january_course),
-          )
-          duplication_january_course = create(
-            :course,
-            start_date: Date.parse("01/01/#{previous_year + 1}"),
-          )
-          _jan_inactive_application_this_cycle = create(
-            :application_choice,
-            :inactive,
-            course_option: create(:course_option, course: duplication_january_course),
-          )
+          _rejected_by_default_choice = create(:application_choice, :rejected_by_default, current_recruitment_cycle_year: previous_year)
+          _declined_by_default_choice = create(:application_choice, :declined_by_default, current_recruitment_cycle_year: previous_year)
+          interviewing_choice = create(:application_choice, :interviewing, current_recruitment_cycle_year: previous_year)
+          awaiting_decision_choice = create(:application_choice, :awaiting_provider_decision, current_recruitment_cycle_year: previous_year)
+          inactive_choice = create(:application_choice, :inactive, current_recruitment_cycle_year: previous_year)
+          _this_cycle_choice = create(:application_choice, :awaiting_provider_decision, current_recruitment_cycle_year: RecruitmentCycleTimetable.current_year)
 
           # These two application choices should not be included
           create(:application_choice, :rejected, current_recruitment_cycle_year: previous_year)
@@ -79,7 +39,7 @@ RSpec.describe EndOfCycle::SendWinterRejectByDefaultReminderToProvidersWorker do
 
           expect { instance.perform }.to enqueue_job(EndOfCycle::SendWinterRejectByDefaultReminderToProvidersBatchWorker).with(
             contain_exactly(
-              january_course.provider.id, duplication_january_course.provider.id
+              interviewing_choice.provider.id, awaiting_decision_choice.provider.id, inactive_choice.provider.id,
             ),
           )
         end

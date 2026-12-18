@@ -101,6 +101,7 @@ RSpec.describe CandidateInterface::ApplicationReferencePolicy do
             build(
               :application_choice,
               :pending_conditions,
+              current_recruitment_cycle_year: previous_year,
               course_option: build(:course, :january_start, :with_a_course_option).course_options.first,
             ),
           ],

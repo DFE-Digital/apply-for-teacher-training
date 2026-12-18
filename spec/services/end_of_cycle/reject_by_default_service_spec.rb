@@ -43,7 +43,7 @@ RSpec.describe EndOfCycle::RejectByDefaultService do
       expect(jan_interview.reload.cancellation_reason).to be_nil
     end
 
-    it 'only rejects application choices in rejectable states on courses starting after September', time: after_winter_reject_by_default do
+    it 'rejects application choices in rejectable states from the previous recruitment cycle', time: after_winter_reject_by_default do
       application_form = create(:application_form, recruitment_cycle_year: RecruitmentCycleTimetable.previous_year)
       inactive_choice = create(:application_choice, :inactive, application_form:, current_recruitment_cycle_year: application_form.recruitment_cycle_year)
       interviewing_choice = create(:application_choice, :interviewing, application_form:, current_recruitment_cycle_year: application_form.recruitment_cycle_year)
@@ -69,11 +69,11 @@ RSpec.describe EndOfCycle::RejectByDefaultService do
       expect(offered_choice.reload.status).to eq('offer')
       expect(offered_choice.rejected_by_default).to be(false)
 
-      expect(sept_choice.reload.status).to eq('awaiting_provider_decision')
-      expect(sept_choice.rejected_by_default).to be(false)
+      expect(sept_choice.reload.status).to eq('rejected')
+      expect(sept_choice.rejected_by_default).to be(true)
     end
 
-    it 'cancels interviews for application choices on courses after September', time: after_winter_reject_by_default do
+    it 'cancels interviews for application choices from the previous recruitment cycle', time: after_winter_reject_by_default do
       application_form = create(:application_form, recruitment_cycle_year: RecruitmentCycleTimetable.previous_year)
       sept_interviewing_choice = create(:application_choice, :interviewing, application_form:, current_recruitment_cycle_year: application_form.recruitment_cycle_year)
       sept_course = sept_interviewing_choice.course
@@ -88,10 +88,10 @@ RSpec.describe EndOfCycle::RejectByDefaultService do
       described_class.new(application_form).call
 
       expect(jan_interview.reload.cancellation_reason).to eq('Your application was unsuccessful.')
-      expect(sept_interview.reload.cancellation_reason).to be_nil
+      expect(sept_interview.reload.cancellation_reason).to eq('Your application was unsuccessful.')
     end
 
-    it 'only cancels Jan choices, nothing later', time: after_winter_reject_by_default(2026) do
+    it 'does not cancel all choices for the current cycle', time: after_winter_reject_by_default(2026) do
       af_current_year = create(:application_form, recruitment_cycle_year: 2027) # we are into the 2027 cycle after the wrbd 2026 date
       jan_choice = create(
         :application_choice,
@@ -110,7 +110,7 @@ RSpec.describe EndOfCycle::RejectByDefaultService do
       described_class.new(af_current_year).call
 
       expect(sept_choice.reload.status).to eq('awaiting_provider_decision')
-      expect(jan_choice.reload.status).to eq('rejected')
+      expect(jan_choice.reload.status).to eq('awaiting_provider_decision')
     end
   end
 end

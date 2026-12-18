@@ -11,7 +11,8 @@ module EndOfCycle
     end
 
     def relation
-      ids = ApplicationChoice.joins(:provider).course_starts_after_september(RecruitmentCycleTimetable.previous_year)
+      ids = ApplicationChoice.joins(:provider).where(current_recruitment_cycle_year: RecruitmentCycleTimetable.previous_year)
+                             .where(rejected_by_default: false, declined_by_default: false)
                              .where('application_choices.status': EndOfCycle::RejectByDefaultService::REJECTABLE_STATUSES)
                              .pluck('providers.id').uniq
       Provider.where(id: ids)

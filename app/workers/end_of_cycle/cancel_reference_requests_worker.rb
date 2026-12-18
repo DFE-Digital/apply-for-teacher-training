@@ -25,13 +25,17 @@ module EndOfCycle
                                            .course_start_in_september(RecruitmentCycleTimetable.current_year)
                                            .where(id: choice_ids)
                                            .where.not(application_form_id: january_form_ids) # filter out sept application forms that also have a jan start
-                                           .ids
                                        elsif run_winter_cancel_reference_requests?
-                                         ApplicationChoice
-                                           .course_starts_after_september(RecruitmentCycleTimetable.previous_year)
-                                           .where(id: choice_ids)
-                                           .ids
-                                       end
+                                         previous_year_choices = ApplicationChoice.where(
+                                           current_recruitment_cycle_year: RecruitmentCycleTimetable.previous_year,
+                                           id: choice_ids,
+                                         )
+                                         previous_year_choices.rejected_by_default.where(
+                                           'rejected_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_reject_by_default_at,
+                                         ).or(previous_year_choices.declined_by_default.where(
+                                            'declined_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_decline_by_default_at,
+                                         ))
+                                       end.ids
       requested_references.where(application_choices: { id: requested_reference_choice_ids })
     end
 

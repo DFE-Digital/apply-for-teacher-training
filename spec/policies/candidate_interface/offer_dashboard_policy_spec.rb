@@ -46,6 +46,7 @@ RSpec.describe CandidateInterface::OfferDashboardPolicy do
         _choice = create(
           :application_choice,
           :recruited,
+          current_recruitment_cycle_year: previous_year,
           application_form: previous_application_form,
           course_option: course.course_options.first,
         )
@@ -55,7 +56,7 @@ RSpec.describe CandidateInterface::OfferDashboardPolicy do
       end
     end
 
-    context 'when the application choice is deffered' do
+    context 'when the application choice is deferred' do
       it 'grants access' do
         application_form = create(:application_form, :completed)
         _choice = create(:application_choice, :offer_deferred, application_form:)
