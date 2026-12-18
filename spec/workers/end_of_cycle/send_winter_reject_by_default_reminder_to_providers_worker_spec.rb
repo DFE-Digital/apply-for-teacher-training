@@ -39,7 +39,7 @@ RSpec.describe EndOfCycle::SendWinterRejectByDefaultReminderToProvidersWorker do
 
           expect { instance.perform }.to enqueue_job(EndOfCycle::SendWinterRejectByDefaultReminderToProvidersBatchWorker).with(
             contain_exactly(
-              interviewing_choice.provider.id, awaiting_decision_choice.provider.id, inactive_choice.provider.id,
+              interviewing_choice.provider.id, awaiting_decision_choice.provider.id, inactive_choice.provider.id
             ),
           )
         end

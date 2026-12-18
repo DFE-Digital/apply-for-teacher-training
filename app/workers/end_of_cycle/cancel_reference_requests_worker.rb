@@ -31,10 +31,10 @@ module EndOfCycle
                                            id: choice_ids,
                                          )
                                          previous_year_choices.rejected_by_default.where(
-                                           'rejected_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_reject_by_default_at,
+                                           'rejected_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_reject_by_default_at
                                          ).or(previous_year_choices.declined_by_default.where(
-                                            'declined_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_decline_by_default_at,
-                                         ))
+                                                'declined_at >= ?', EndOfCycle::WinterJobTimetabler.new.winter_decline_by_default_at
+                                              ))
                                        end.ids
       requested_references.where(application_choices: { id: requested_reference_choice_ids })
     end

@@ -20,7 +20,7 @@ RSpec.describe EndOfCycle::WinterDeclineByDefaultWorker do
       :application_choice,
       :offer,
       course_option: create(:course_option, course: september_course),
-      )
+    )
   end
   let(:january_choice_last_cycle) do
     create(

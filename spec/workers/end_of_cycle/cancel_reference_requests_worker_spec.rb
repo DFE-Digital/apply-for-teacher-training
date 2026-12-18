@@ -25,7 +25,7 @@ RSpec.describe EndOfCycle::CancelReferenceRequestsWorker do
       :declined_by_default,
       current_recruitment_cycle_year: year - 1,
       course_option: build(:course_option, course: january_course),
-      )
+    )
   end
   let(:september_reference) { create(:reference, :feedback_requested, application_form: september_application_choice.application_form) }
   let(:rejected_january_reference) { create(:reference, :feedback_requested, application_form: rejected_january_application_choice.application_form) }
