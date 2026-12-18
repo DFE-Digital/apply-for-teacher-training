@@ -1,0 +1,11 @@
+<%= govuk_summary_list(actions: false) do |summary_list| %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key(text: 'Do you want to share any safeguarding issues?') %>
+    <% row.with_value(text: share_safeguarding_issues) %>
+  <% end %>
+
+  <% summary_list.with_row do |row| %>
+    <% row.with_key(text: 'Relevant information') %>
+    <% row.with_value(text: relevant_information) %>
+  <% end %>
+<% end %>

@@ -1,5 +1,7 @@
 module SupportInterface
   class SupportUsersController < SupportInterfaceController
+    ACCESSING_SAFEGUARDING_INFORMATION = 'Accessing safeguarding information'.freeze
+
     def index
       authorize(nil, policy_class: SupportInterface::SupportUserPolicy)
 
@@ -88,6 +90,23 @@ module SupportInterface
       @support_user.undiscard
       flash[:success] = 'Support user restored'
       redirect_to support_interface_support_users_path
+    end
+
+    def confidential_data_requests
+      authorize(@support_user, :show?, policy_class: SupportInterface::SupportUserPolicy)
+    end
+
+    def accessing_safeguarding_information
+      authorize(@support_user, :show?, policy_class: SupportInterface::SupportUserPolicy)
+
+      audits = Audited::Audit.where(
+        auditable_type: 'ApplicationForm',
+        action: 'update',
+        user_type: 'SupportUser',
+        comment: ACCESSING_SAFEGUARDING_INFORMATION,
+      ).order(created_at: :desc)
+
+      @pagy, @audits = pagy(audits)
     end
 
   private

@@ -1,7 +1,7 @@
 en:
   support_interface:
     safeguarding_issues_component:
-      has_safeguarding_issues_to_declare: The candidate has shared information related to safeguarding.
+      has_safeguarding_issues_to_declare: The candidate has made a safeguarding declaration.
       not_answered_yet: Not answered yet.
       never_asked: Never asked.
       no_safeguarding_issues_to_declare: The candidate has declared no criminal convictions or other safeguarding issues.
@@ -9,7 +9,8 @@ en:
       previous_training_heading: Previous teacher training
       have_you_started: Have you started an initial teacher training course (ITT) before?
       name_of_training_provider: Name of the training provider
+      safeguarding_declaration: Safeguarding declaration
       training_dates: Training dates
       details: Details
       add_another_course: Add another course
-
+      view_safeguarding_declaration: View safeguarding declaration

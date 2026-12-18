@@ -19,9 +19,20 @@
   <% end %>
 
   <h2 class="govuk-heading-m govuk-!-font-size-27 govuk-!-margin-top-8">
-    <%= t('support_interface.safeguarding_issues_component.criminal_convictions_heading') %>
+    <%= t('support_interface.safeguarding_issues_component.safeguarding_declaration') %>
   </h2>
   <p class="govuk-body">
     <%= message %>
   </p>
+
+  <% if has_safeguarding_issues_to_declare? && SupportInterface::CandidatePolicy.new(current_user, @application_form.candidate).edit? %>
+    <p class="govuk-body">
+      <%= govuk_link_to(
+        t('support_interface.safeguarding_issues_component.view_safeguarding_declaration'),
+        support_interface_application_form_safeguarding_issues_interruption_path(
+          @application_form,
+        ),
+      ) %>
+    </p>
+  <% end %>
 </section>

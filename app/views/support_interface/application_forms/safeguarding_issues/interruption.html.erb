@@ -1,0 +1,26 @@
+<% content_for :browser_title, t('.title') %>
+<% content_for :before_content, govuk_back_link_to(support_interface_application_form_path(@application_form)) %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">
+      <%= t('.title') %>
+    </h1>
+
+    <p class="govuk-body">
+      <%= t('.only_view_if_need_to') %>
+    </p>
+
+    <p class="govuk-body">
+      <%= t('.access_will_be_logged') %>
+    </p>
+
+    <div class="govuk-button-group">
+      <%= govuk_button_link_to t('.view_safeguarding_declaration'),
+                               support_interface_application_form_safeguarding_issues_path(@application_form),
+      secondary: true %>
+
+      <%= govuk_link_to t('.cancel'), support_interface_application_form_path(@application_form) %>
+    </div>
+  </div>
+</div>
