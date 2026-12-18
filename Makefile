@@ -10,8 +10,10 @@ INTEGRATION_TEST_PATTERN=spec/{system,requests}/**/*_spec.rb
 COVERAGE_RESULT_PATH=/app/coverage
 SERVICE_SHORT=att
 SERVICE_NAME=apply
-DB_TOOLS_POD_NAME=apply-$(CONFIG)-postgres-db-tools-pod
 NAMESPACE = $(shell jq -r '.namespace' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)
+DEPLOYMENT_NAME=${SERVICE_NAME}-${CONFIG}
+AZURE_RESOURCE_PREFIX ?= $(RESOURCE_NAME_PREFIX)
+
 
 define copy_to_host
 	## Obtains the results folder from within the stopped container and copies it to the local file system on the agent.
@@ -21,7 +23,7 @@ endef
 
 .PHONY: help
 help: ## Show this help
-	@grep -E '^[a-zA-Z\.\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_\.\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: build
 build: ## Create a new image
@@ -118,19 +120,24 @@ pt_review: test-cluster
 	$(eval export TF_VAR_namespace=$(NAMESPACE))
 	$(if $(FD), $(eval export TF_VAR_gov_uk_host_names=["$(PR_NUMBER).apply-for-teacher-training.service.gov.uk","$(PR_NUMBER).apply-for-teacher-training.education.gov.uk"]))
 
-qa: test-cluster
+.PHONY: qa
+qa: test-cluster ## load and set QA variables
 	$(eval include global_config/qa.sh)
 
+.PHONY: staging
 staging: test-cluster
 	$(eval include global_config/staging.sh)
 
+.PHONY: sandbox
 sandbox: production-cluster
 	$(eval include global_config/sandbox.sh)
 
+.PHONY: production
 production: production-cluster
 	$(if $(or ${SKIP_CONFIRM}, ${CONFIRM_PRODUCTION}), , $(error Missing CONFIRM_PRODUCTION=yes))
 	$(eval include global_config/production.sh)
 
+.PHONY: ci
 ci:
 	$(eval export AUTO_APPROVE=-auto-approve)
 	$(eval export NO_IMAGE_TAG_DEFAULT=true)
@@ -369,178 +376,19 @@ scale-workers: get-cluster-credentials
 	kubectl -n ${NAMESPACE} scale deployment/${SERVICE_NAME}${DSUFFIX}-clock-worker --replicas ${REPLICAS}
 
 ##############################################################################
-# DB pod related tasks for backup and restore
+# Postgres tools (backup, restore, interactive), shared recipes from DFE-Digital/github-actions
 ##############################################################################
 
-DB_TOOLS_POD_NAME=apply-$(CONFIG)-postgres-db-tools-pod
-RESTORE_SAS_PERMISSIONS=r
-INTERACTIVE_SAS_PERMISSIONS=rl
-BACKUP_SAS_PERMISSIONS=cw
+POSTGRES_TOOLS_REF ?= 3186-pod-backup-make-generic
+POSTGRES_TOOLS_REPOSITORY ?= https://github.com/DFE-Digital/github-actions.git
+POSTGRES_TOOLS_CACHE_DIR ?= $(CURDIR)/tmp/postgres-tools
+POSTGRES_TOOLS_MAKEFILE = $(POSTGRES_TOOLS_CACHE_DIR)/postgres-tools/templates/Makefile-standard
 
-.PHONY: \
-	aks_db_job_backup \
-	aks_db_job_list_backups \
-	aks_db_job_restore \
-	aks_db_job_restore_custom \
-	aks_db_job_interactive_new \
-	aks_db_job_interactive_join \
-	aks_db_job_cleanup
+# Only fetch when a postgres tools goal is requested, otherwise use the cached copy if present
+ifneq ($(filter aks_db_job_% postgres-tools-%,$(MAKECMDGOALS)),)
+$(POSTGRES_TOOLS_MAKEFILE):
+	rm -rf $(POSTGRES_TOOLS_CACHE_DIR)
+	git -c advice.detachedHead=false clone --depth=1 --single-branch --branch $(POSTGRES_TOOLS_REF) $(POSTGRES_TOOLS_REPOSITORY) $(POSTGRES_TOOLS_CACHE_DIR)
+endif
 
-aks_db_job_backup: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_backup \
-	aks_db_job_create_pod
-	@NAMESPACE="$(NAMESPACE)" \
-	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-backup.sh
-
-aks_db_job_list_backups: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_interactive \
-	aks_db_job_create_pod
-	@NAMESPACE="$(NAMESPACE)" \
-	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-list-backups.sh
-
-aks_db_job_restore: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_restore \
-	aks_db_job_create_pod
-		@NAMESPACE="$(NAMESPACE)" \
-		DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-		CLEANUP_DB_TOOLS_POD=true \
-		./scripts/db-restore.sh
-
-aks_db_job_restore_custom: \
-    aks_db_job_check_single_pod \
-    aks_db_job_prepare_restore \
-    aks_db_job_create_pod
-	@NAMESPACE="$(NAMESPACE)" \
-	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	DESTINATION_SERVER="$(DESTINATION_SERVER)" \
-	DESTINATION_DATABASE="$(DESTINATION_DATABASE)" \
-	CLEANUP_DB_TOOLS_POD=true \
-	./scripts/db-restore-custom-target.sh
-
-aks_db_job_interactive_new: \
-	aks_db_job_check_single_pod \
-	aks_db_job_prepare_interactive \
-	aks_db_job_create_pod \
-	aks_db_job_interactive_join
-
-aks_db_job_interactive_join:
-	kubectl exec -it \
-		-n $(NAMESPACE) \
-		$(DB_TOOLS_POD_NAME) \
-		-- /bin/bash
-
-aks_db_job_cleanup:
-	@NAMESPACE="$(NAMESPACE)" \
-	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	./scripts/cleanup-db-tools-pod.sh
-
-##############################################################################
-# Common configuration
-# Notes
-# date function differs mac to linux, so using python3 to get UTC time in ISO format
-##############################################################################
-
-aks_db_job_set_common_vars: get-cluster-credentials
-	$(eval DSUFFIX=$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-$(CONFIG)))
-	$(eval DEPLOYMENT_NAME=${SERVICE_NAME}${DSUFFIX})
-	$(eval STORAGE_ACCOUNT_NAME=${RESOURCE_NAME_PREFIX}${SERVICE_SHORT}dbbkp${CONFIG_SHORT}sa)
-	$(eval CONTAINER_NAME=database-backup)
-	$(eval SAS_VALID_HOURS=2)
-	$(eval TODAY=$(shell date +"%F_%H%M%S"))	
-	$(eval EXPIRY=$(shell python3 -c 'from datetime import datetime,timedelta,timezone; print((datetime.now(timezone.utc)+timedelta(hours=$(SAS_VALID_HOURS))).strftime("%Y-%m-%dT%H:%MZ"))'))
-	
-
-	$(eval SECRET_REF_NAME=$(shell \
-		kubectl get deployment $(DEPLOYMENT_NAME) \
-		-n $(NAMESPACE) \
-		-o json | \
-		jq -r '.spec.template.spec.containers[].envFrom[]?.secretRef?.name // empty'))
-
-	$(call debug,Namespace: $(NAMESPACE))
-	$(call debug,Deployment: $(DEPLOYMENT_NAME))
-	$(call debug,Storage Account: $(STORAGE_ACCOUNT_NAME))
-	$(call debug,Container: $(CONTAINER_NAME))
-
-##############################################################################
-# Backup
-##############################################################################
-
-aks_db_job_prepare_backup: aks_db_job_set_common_vars
-	$(eval JOB_NAME=postgres-backup-$(TODAY))
-	$(eval BLOB_URL=https://$(STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(CONTAINER_NAME)/$(JOB_NAME).sql)
-
-	@STORAGE_ACCOUNT_NAME="$(STORAGE_ACCOUNT_NAME)" \
-	CONTAINER_NAME="$(CONTAINER_NAME)" \
-	NAMESPACE="$(NAMESPACE)" \
-	EXPIRY="$(EXPIRY)" \
-	BLOB_URL="$(BLOB_URL)" \
-	SAS_PERMISSIONS="$(BACKUP_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
-
-##############################################################################
-# Restore
-##############################################################################
-
-aks_db_job_prepare_restore: aks_db_job_set_common_vars
-
-	$(if $(RESTORE_FILE),,$(error Missing RESTORE_FILE))
-
-	$(eval BLOB_URL=https://$(STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(CONTAINER_NAME)/$(RESTORE_FILE))
-
-	@STORAGE_ACCOUNT_NAME="$(STORAGE_ACCOUNT_NAME)" \
-	CONTAINER_NAME="$(CONTAINER_NAME)" \
-	NAMESPACE="$(NAMESPACE)" \
-	EXPIRY="$(EXPIRY)" \
-	BLOB_URL="$(BLOB_URL)" \
-	SAS_PERMISSIONS="$(RESTORE_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
-
-##############################################################################
-# Interactive
-##############################################################################
-
-aks_db_job_prepare_interactive: aks_db_job_set_common_vars
-	$(eval BLOB_URL=https://$(STORAGE_ACCOUNT_NAME).blob.core.windows.net/$(CONTAINER_NAME))
-
-	@STORAGE_ACCOUNT_NAME="$(STORAGE_ACCOUNT_NAME)" \
-	CONTAINER_NAME="$(CONTAINER_NAME)" \
-	NAMESPACE="$(NAMESPACE)" \
-	EXPIRY="$(EXPIRY)" \
-	BLOB_URL="$(BLOB_URL)" \
-	SAS_PERMISSIONS="$(INTERACTIVE_SAS_PERMISSIONS)" \
-	./scripts/create-backup-secret.sh
-
-##############################################################################
-# Pod creation
-##############################################################################
-
-aks_db_job_create_pod:
-
-	$(if $(SECRET_REF_NAME),,$(error Missing SECRET_REF_NAME))
-	$(if $(DB_TOOLS_POD_NAME),,$(error Missing DB_TOOLS_POD_NAME))
-
-	@SECRET_REF_NAME="$(SECRET_REF_NAME)" \
-	NAMESPACE="$(NAMESPACE)" \
-	DB_TOOLS_POD_NAME="$(DB_TOOLS_POD_NAME)" \
-	./scripts/create-db-tools-pod.sh
-
-##############################################################################
-# Safety checks
-##############################################################################
-
-aks_db_job_check_single_pod:
-	@if kubectl get pod $(DB_TOOLS_POD_NAME) -n $(NAMESPACE) >/dev/null 2>&1; then \
-		echo "DB tools pod already exists."; \
-		echo "Either:"; \
-		echo "  make aks_db_job_interactive_join"; \
-		echo "or"; \
-		echo "  make aks_db_job_cleanup"; \
-		exit 1; \
-	fi
+-include $(POSTGRES_TOOLS_MAKEFILE)
