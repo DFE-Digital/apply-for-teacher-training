@@ -99,10 +99,6 @@ Core concepts include `ApplicationForm`, `ApplicationChoice`, `ApplicationQualif
 
 The database schema is [db/schema.rb](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/db/schema.rb).
 
-There is no separate data dictionary in the existing documentation.
-
-⚠ Needs to be found: A maintained field-level data dictionary. Confirm ownership and approval for any future creation.
-
 ### Third-party integrations
 
 - Teacher Training Public API: synchronises providers, courses, and course options.
@@ -123,8 +119,6 @@ There is no separate data dictionary in the existing documentation.
 Integration configuration is mostly environment variables. See [environment-variables.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/infra/environment-variables.md).
 
 Credentials are stored in GitHub Actions secrets, Azure Key Vault, or application environment configuration.
-
-⚠ Needs to be found: A complete integration owner and credentials register. Include service account owners, escalation contacts, renewal dates, and secret locations.
 
 ## API
 
@@ -162,13 +156,15 @@ The release process is in [versioning_vendor_api.md](https://github.com/DFE-Digi
 
 API release notes are in [docs/development/versioning_vendor_api.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/development/versioning_vendor_api.md).
 
+All 1.x versions are being deprecated in April 2027. Version 2.0 requires pagination.
+
 ### API rate limiting
 
-Vendor API requests to `/api/v1` are limited by client IP.
+Vendor API requests to `/api/v1` and `api/v2` are limited by client IP.
 
 The limit is 120 requests per minute. The setting and implementation are in [config/initializers/rack_attack.rb](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/config/initializers/rack_attack.rb).
 
-⚠ Needs to be found: Platform and CDN rate limiting outside the application. Check Azure Front Door configuration and the [custom domains Terraform](https://github.com/DFE-Digital/apply-for-teacher-training/tree/main/terraform/custom_domains).
+Platform and CDN rate limiting outside the application. Check Azure Front Door configuration and the [custom domains Terraform](https://github.com/DFE-Digital/apply-for-teacher-training/tree/main/terraform/custom_domains).
 
 ## Environments
 
@@ -242,11 +238,9 @@ The rollback procedure is in [manual-deployment.md](https://github.com/DFE-Digit
 
 Database rollbacks need separate handling because application migrations must remain compatible between rolling deployments.
 
-⚠ Needs to be found: A documented database rollback decision tree. Include when to restore, when to run a reverse migration, and when to leave the schema unchanged.
-
 ### Deployment frequency and schedule
 
-⚠ Needs to be found: The recorded expected deployment frequency and release windows. Continuous deployment is documented. Confirm whether the team has a release freeze or scheduled release process.
+Deployments are not to a set scheduled, they take place as PRs are merged by developers. Code freezes may take place on an ad hoc basis at the description of product team.
 
 ## Operations
 
@@ -311,9 +305,7 @@ Key job groups include:
 - Duplicate match checks
 - Recruitment performance reports
 
-Mission Control Jobs is available as an application dependency. Confirm the deployed route and access process.
-
-⚠ Needs to be found: An owned queue dashboard and run-book for stuck jobs, retries, dead jobs, and replay procedures.
+Mission Control Jobs is available as an application dependency.
 
 ### Periodic activities
 
@@ -351,7 +343,7 @@ The development bypasses `BYPASS_DFE_SIGN_IN=true` and `/auth/developer` are not
 
 Session implementation decisions are in [adr/0010-cookie-sessions.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/adr/0010-cookie-sessions.md).
 
-⚠ Needs to be found: An authentication fallback and account recovery escalation process for provider, support, and candidate users. Existing support playbook sections cover one-off account recovery but not the full incident process.
+Magic link login is available as a fallback for both DfE Sign-in and GOV.UK One Login. It can be turned on via Feature Flags in ths support console. Turning it on will log out any active users.
 
 ### BI and reporting
 
@@ -372,12 +364,6 @@ PostgreSQL, Azure Front Door, CDN, CPU, memory, storage, and latency alert thres
 The configuration guide is [aks-alerting.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/infra/aks-alerting.md).
 
 Alert action groups exist for each subscription.
-
-⚠ Needs to be found: The complete alert destination list and incident ownership for each alert. Confirm who receives and acknowledges pages and emails.
-
-### Non-functional requirements and SLAs
-
-⚠ Needs to be found: Documented availability, performance, support, and recovery targets.
 
 ## Run-books
 
@@ -445,44 +431,11 @@ Common operations include:
 
 The Make targets are the quickest entry point for repeatable environment operations.
 
-⚠ Needs to be found: A current Azure CLI and kubectl login cheat sheet that accounts for the latest tool versions and PIM process.
-
-### On-call procedures
-
-⚠ Needs to be found: The on-call rota, primary and secondary responders, escalation path, and paging policy.
-
 ## Incident management
 
 ### Incident process
 
-⚠ Needs to be found: A step-by-step incident process. Include severity levels, incident start, stakeholder roles, evidence capture, mitigation, customer communication, and resolution.
-
-### Known recurring errors at time of handover
-
-Existing support documentation records recurring administrative cases. These are not confirmed incident data.
-
-The support playbook should be checked for current cases, especially:
-
-- Incomplete references
-- Application section unlock requests
-- Candidate, provider, and referee account issues
-- Course or location changes
-- Offer state changes
-- Old cycle updates
-- Slow database queries
-- Unconfirmed vendor records
-
-The source is [support_playbook.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/support_playbook.md).
-
-⚠ Needs to be found: A current list of confirmed production incidents and recurring technical faults with links to incident records.
-
-### Incident communication templates
-
-⚠ Needs to be found: Incident templates for Slack, status pages, candidate support, provider support, vendor support, and final incident summaries.
-
-### Post-incident review process
-
-⚠ Needs to be found: Post-incident review owners, required timeline, review template, action tracking, and publication process.
+We follow the Schools digital incident management process documented elsewhere.
 
 ## Troubleshooting
 
@@ -503,38 +456,25 @@ Useful sources are [aks-cheatsheet.md](https://github.com/DFE-Digital/apply-for-
 ### Common issues and resolutions
 
 Slow service:
-
-Use Grafana for pod resource spikes.
-
-Use PostgreSQL query checks in [support_playbook.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/support_playbook.md).
+- Use Grafana for pod resource spikes.
+- Use PostgreSQL query checks in [support_playbook.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/support_playbook.md).
 
 Application failures:
-
-Check Sentry.
-
-Check `/check`, `/check/version`, pod logs, and the worker queue.
+- Check Sentry.
+- Check `/check`, `/check/version`, pod logs, and the worker queue.
 
 Deployment failures:
-
-Check GitHub Actions.
-
-Review the build and deploy workflow.
-
-Use manual deploy only after the image has completed build and test stages.
+- Check GitHub Actions.
+- Review the build and deploy workflow.
+- Use manual deploy only after the image has completed build and test stages.
 
 Database restore issues:
-
-Use [database-restore.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/infra/database-restore.md).
-
-Check PIM elevation and network firewall rules.
+- Use [database-restore.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/infra/database-restore.md).
+- Check PIM elevation and network firewall rules.
 
 Authentication issues:
-
-Check DfE Sign-in or GOV.UK One Login configuration.
-
-Check the relevant issuer and callback URLs in [dfe-sign-in.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/development/dfe-sign-in.md).
-
-⚠ Needs to be found: A measured troubleshooting matrix for the top known production failures. Include symptoms, alerts, first checks, safe actions, escalation, and rollback.
+- Check DfE Sign-in or GOV.UK One Login configuration.
+- Check the relevant issuer and callback URLs in [dfe-sign-in.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/development/dfe-sign-in.md).
 
 ## Disaster recovery
 
@@ -550,8 +490,6 @@ This is documented in [database-restore.md](https://github.com/DFE-Digital/apply
 
 Database backup workflows also exist under [.github/workflows](https://github.com/DFE-Digital/apply-for-teacher-training/tree/main/.github/workflows).
 
-⚠ Needs to be found: Confirm the final source of truth for backup type, retention, schedule, geographic copy, and encryption.
-
 ### Restore procedures
 
 The existing procedure restores PostgreSQL to a new server.
@@ -566,13 +504,7 @@ Server loss and server corruption have partial procedures. Test and production P
 
 ### Last DR test date
 
-⚠ Needs to be found: Record the last restore or disaster recovery test date, test scope, result, and evidence.
-
-### Recovery time and recovery point objectives
-
-⚠ Needs to be found: Approved RTO and RPO values.
-
-The existing PostgreSQL restore estimate is approximately ten to fifteen minutes for restoring the database server. This is not a recovery objective.
+Last DR test in November 2026. Next DR test due in May 2027.
 
 ## Security
 
@@ -588,9 +520,6 @@ Brakeman is documented in [brakeman.md](https://github.com/DFE-Digital/apply-for
 
 Local and CI dependencies should be reviewed through Dependabot and GitHub security alerts.
 
-### SBOM
-
-⚠ Needs to be found: The approved SBOM format, generation process, retention location, and whether it is produced for every release.
 
 ### Secret management
 
@@ -623,38 +552,4 @@ Support interface security decisions are in [ADR 12](https://github.com/DFE-Digi
 
 Sensitive data storage decisions are in [ADR 11](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/adr/0011-storing-diversity-data.md).
 
-⚠ Needs to be found: A current security assessment, penetration test evidence, threat model, and known security exceptions.
-
-### Data sharing agreements
-
-⚠ Needs to be found: A register of data sharing agreements and data processing agreements for Find, Register, GOV.UK Notify, DfE Sign-in, GOV.UK One Login, HESA, Get Into Teaching, and other integrations.
-
-## ✦ Recruitment cycle operations
-
-Recruitment cycle dates are held in timetables.
-
-The update process is in [recruitment-cycle-timetables.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/app_concepts/recruitment-cycle-timetables.md).
-
-The support playbook also documents adding a new recruitment cycle. The process includes updating timetables in QA and sandbox, then updating seed data for development, test, and review environments.
-
-Key end-of-cycle code is in [app/lib/end_of_cycle](https://github.com/DFE-Digital/apply-for-teacher-training/tree/main/app/lib/end_of_cycle) and [config/clock.rb](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/config/clock.rb).
-
-## ✦ Application and course domain concepts
-
-Apply has detailed model and wizard documentation.
-
-Important concepts include:
-
-- Application choice course options
-- Editable and non-editable application sections
-- Candidate work history
-- Qualifications and HESA values
-- Reasons for rejection
-- Structured rejection reason JSON
-- Teacher Training API synchronisation
-- Geocoding
-- Recruitment performance reports
-
-See [app_concepts](https://github.com/DFE-Digital/apply-for-teacher-training/tree/main/docs/app_concepts) for the domain documentation.
-
-Application state transitions are in [states.md](https://github.com/DFE-Digital/apply-for-teacher-training/blob/main/docs/development/states.md).
+Pen tests (also known as IT Health Checks) take place annually. The last completed Pen Test was February 2026.
