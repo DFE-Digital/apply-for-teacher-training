@@ -1,29 +1,28 @@
 # Apply Dev Support Playbook
 
-1. [References](#references)
-2. [Work Experience](#work-experience)
-3. [Work History Break](#work-history-break)
-4. [Qualifications](#qualifications)
-5. [Personal Statement](#personal-statement)
-6. [Safeguarding Issues](#safeguarding-issues)
-7. [Courses and locations](#courses-and-course-locations)
-8. [Confirm deferral](#confirm-deferral)
-9. [Offers](#offers)
-10. [Withdraw](#withdraw-an-application)
-11. [Delete account or application](#delete-an-account--application)
-12. [Permissions](#provider-users-and-permissions)
-13. [Publish Sandbox](#publish-sandbox)
-14. [Candidate sign in](#candidate-login-issues)
-15. [Candidate email address](#switch-email-addresses)
-16. [Updating applications in old recruitment cycles](#old-recruitment-cycles)
-17. [Slowness of service](#slowness-of-service)
-18. [Changing application course to another provider](#changing-course-to-another-provider)
-19. [Generating Vendor API tokens](#generating-vendor-api-tokens)
-20. [Change application choices to main site](#changing-application-choices-to-main-site)
-21. [Previous teacher training](#previous-teacher-training)
-22. [Create DuplicateMatch](#create-duplicatematch)
-23. [Querying the cache](#querying-the-cache)
-24. [Unconfirmed vendors](#unconfirmed-vendors)
+1. [Work Experience](#work-experience)
+2. [Work History Break](#work-history-break)
+3. [Qualifications](#qualifications)
+4. [Personal Statement](#personal-statement)
+5. [Safeguarding Issues](#safeguarding-issues)
+6. [Courses and locations](#courses-and-course-locations)
+7. [Confirm deferral](#confirm-deferral)
+8. [Offers](#offers)
+9. [Withdraw](#withdraw-an-application)
+10. [Delete account or application](#delete-an-account--application)
+11. [Permissions](#provider-users-and-permissions)
+12. [Publish Sandbox](#publish-sandbox)
+13. [Candidate sign in](#candidate-login-issues)
+14. [Candidate email address](#switch-email-addresses)
+15. [Updating applications in old recruitment cycles](#old-recruitment-cycles)
+16. [Slowness of service](#slowness-of-service)
+17. [Changing application course to another provider](#changing-course-to-another-provider)
+18. [Generating Vendor API tokens](#generating-vendor-api-tokens)
+19. [Change application choices to main site](#changing-application-choices-to-main-site)
+20. [Previous teacher training](#previous-teacher-training)
+21. [Create DuplicateMatch](#create-duplicatematch)
+22. [Querying the cache](#querying-the-cache)
+23. [Unconfirmed vendors](#unconfirmed-vendors)
 
 ## Support Trello board
 
@@ -32,39 +31,6 @@ https://trello.com/b/dcWOMFyp/
 ## Add a course to submitted applications
 
 You can add a course to a submitted application in the Support UI if the maximum number of course choices has not been exceeded.
-
-## References
-
-### Re-send a reference email for a referee
-
-First consider simply sending the referee a link to the reference form. Use the email log to find the body of the original reference request (or a chaser) and pick out the URL.
-
-If a re-send of the email is necessary:
-
-```ruby
-RefereeMailer.reference_request_email(reference).deliver_now
-```
-
-### Re-add a referee
-
-If the request is coming from the candidate, ask them to delete the reference and request it again.
-
-If the request is from a referee (eg—an accidental refusal), use the “Undo refusal” feature in the support interface to move the reference back to feedback_requested. If the referee needs the reference link, see the section on [re-sending a reference email](#re-send-a-reference-email-for-a-referee).
-
-### Uncancel a reference that was cancelled by support
-
-Candidates can cancel and reinstate references themselves, so this shouldn't typically be something the support dev handles.
-
-### Candidate cannot apply because of reference section incomplete
-
-There's an edge case where a candidate requests a new reference after they accept their offer, on the offer dashboard.
-If they withdraw after doing this. Their reference section would be incomplete and they would not be able to submit new applications.
-
-Please add your support ticket to this [ticket](https://trello.com/c/rIaPQ8C6/1039-bug-candidates-that-request-a-new-reference-on-their-offer-dashboard-and-withdraw-cannot-apply-again) and run this to fix it.
-
-```ruby
-ApplicationForm.find(id).update(references_completed: true, audit_comment: ZENDESK_URL)
-```
 
 ## Unlock Application Form Sections for Candidate Editing
 
