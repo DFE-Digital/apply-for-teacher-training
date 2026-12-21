@@ -60,12 +60,12 @@ GIT
 
 GIT
   remote: https://github.com/DFE-Digital/omniauth-govuk-one-login.git
-  revision: aff1a0e5eac9cb9bfdd2215f8da4ac77f390d1d7
-  tag: v1.5.1
+  revision: 40639fab89a6003830e5710ef903230ddbd6257d
+  tag: v1.7.1
   specs:
-    omniauth_govuk_one_login (1.5.1)
+    omniauth_govuk_one_login (1.7.1)
       faraday (~> 2.13)
-      jwt (~> 2.10)
+      jwt (>= 2.10, < 4.0)
       omniauth (~> 2.1)
 
 GIT
@@ -1198,7 +1198,7 @@ CHECKSUMS
   okcomputer (1.20.0) sha256=cc0cc3bcd3abea12705493bc557d7002f090b9fe189cf78072fe0c3c60c6a223
   omniauth (2.4.1) sha256=99950c2cf9231d4e960d2bda87e7efec5ace7c3e2d1860016ad3f2e40366489c
   omniauth-rails_csrf_protection (1.0.2) sha256=1170fd672aff092b9b7ebebc1453559f073ed001e3ce62a1df616e32f8dc5fe0
-  omniauth_govuk_one_login (1.5.1)
+  omniauth_govuk_one_login (1.7.1)
   omniauth_openid_connect (0.8.0) sha256=1f2f3890386e2a742221cee0d2e903b78d874e6fab9ea3bfa31c1462f4793d25
   openapi3_parser (0.10.1) sha256=e373bfcec1f183252a51fbe28787b52c4052e045697bae1778258bb9b3296a19
   openid_connect (2.3.1) sha256=5d808380cff80d78e3d3d54cfaebe2d6461d835c674faa29e2314a402c1b2182
