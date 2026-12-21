@@ -6,13 +6,14 @@ module CandidateInterface
     attr_accessor :uk_or_non_uk, :country,
                   :degree_level, :equivalent_level,
                   :other_type, :other_type_raw, :type,
-                  :subject, :subject_raw,
-                  :university, :university_raw,
+                  :subject, :subject_raw, :university_raw,
                   :other_grade_raw, :other_grade, :grade,
                   :completed,
                   :start_year, :award_year, :enic_reference,
                   :comparable_uk_degree, :application_form_id, :id, :path_history,
                   :return_to_application_review, :enic_reason
+
+    attr_writer :university
 
     def structured_degree_data?
       uk? || (country_with_compatible_degrees? && bachelors?)
@@ -72,7 +73,7 @@ module CandidateInterface
         qualification_type: qualification_type_attributes,
         qualification_type_hesa_code: structured_degree_data? ? hesa_type_code : nil,
         degree_type_uuid: structured_degree_data? ? degree_type_uuid : nil,
-        institution_name: university_raw || university,
+        institution_name: university,
         institution_hesa_code: hesa_institution_code,
         degree_institution_uuid:,
         subject: subject_raw || subject,
@@ -92,6 +93,10 @@ module CandidateInterface
 
     def sanitize_attrs(attrs)
       attrs
+    end
+
+    def university
+      university_raw.presence || @university
     end
 
     def international?

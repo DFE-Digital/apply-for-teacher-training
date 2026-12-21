@@ -17,7 +17,7 @@ module CandidateInterface
       if last_saved_state['country'] != attrs[:country]
         attrs.merge!(
           degree_level: nil, equivalent_level: nil, type: nil, other_type: nil, subject: nil, completed: nil,
-          university: nil, start_year: nil, award_year: nil, grade: nil, other_grade: nil, enic_reason: nil,
+          university: nil, university_raw: nil, start_year: nil, award_year: nil, grade: nil, other_grade: nil, enic_reason: nil,
           enic_reference: nil, comparable_uk_degree: nil
         )
       end
