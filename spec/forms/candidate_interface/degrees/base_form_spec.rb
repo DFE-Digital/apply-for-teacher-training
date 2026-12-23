@@ -56,6 +56,22 @@ RSpec.describe CandidateInterface::Degrees::BaseForm do
           },
         )
       end
+
+      context 'when university raw differs from selected university' do
+        let(:degree_params) do
+          super().merge(university: 'Askham Bryan College', university_raw: 'The University of Cambridge')
+        end
+
+        it 'uses the raw university consistently for the name and HESA code' do
+          attributes = base_form.attributes_for_persistence
+
+          expect(attributes).to include(
+            institution_name: 'The University of Cambridge',
+            institution_hesa_code: '0114',
+            degree_institution_uuid: Hesa::Institution.find_by_name('The University of Cambridge').id,
+          )
+        end
+      end
     end
 
     context 'international with where no grade is awarded' do

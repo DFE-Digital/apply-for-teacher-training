@@ -56,8 +56,8 @@ RSpec.describe CandidateInterface::Degrees::UniversityForm do
     context 'when university raw is empty' do
       let(:university_raw) { '' }
 
-      it 'returns original value' do
-        expect(university_form.university).to eq('')
+      it 'returns the selected university' do
+        expect(university_form.university).to eq('Oxford')
       end
     end
   end
