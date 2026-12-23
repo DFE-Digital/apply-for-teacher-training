@@ -2616,13 +2616,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ministryofjustice/frontend@npm:12.0.2":
-  version: 12.0.2
-  resolution: "@ministryofjustice/frontend@npm:12.0.2"
+"@ministryofjustice/frontend@npm:13.0.1":
+  version: 13.0.1
+  resolution: "@ministryofjustice/frontend@npm:13.0.1"
   peerDependencies:
     govuk-frontend: ^6.2.0
     moment: ^2.31.0
-  checksum: 10c0/f8ff6d8f1302ac95e131cfc964b5e1f7cb511cc0a3559c1d006ed370f0771ed4ce692c0cbf1260bdbece73dd5494e299d932716a856a2a42c944fb8d1bcabf0b
+  checksum: 10c0/a98eec531d811d76821d6988573e65f65b0709d8845f77585c1b8677c985c98096f8f7c4d44ef0ec97b40699520ceca8fc58d56dc62d347b509ce99e5efe07ed
   languageName: node
   linkType: hard
 
@@ -3307,7 +3307,7 @@ __metadata:
     "@babel/plugin-transform-optional-chaining": "npm:^8.1.5"
     "@babel/plugin-transform-regenerator": "npm:^8.1.8"
     "@babel/preset-env": "npm:^8.1.5"
-    "@ministryofjustice/frontend": "npm:12.0.2"
+    "@ministryofjustice/frontend": "npm:13.0.1"
     accessible-autocomplete: "npm:^3.0.1"
     babel-jest: "npm:^30.5.2"
     babel-plugin-dynamic-import-node: "npm:^2.3.3"
