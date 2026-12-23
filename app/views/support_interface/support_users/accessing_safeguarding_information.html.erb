@@ -1,0 +1,25 @@
+<%= render 'support_interface/settings/settings_navigation', title: 'Confidential data requests by support users' %>
+
+<h1 class="govuk-heading-l">Users accessing safeguarding information</h1>
+
+<%= govuk_table do |table| %>
+  <% table.with_head do |head| %>
+    <% head.with_row do |row| %>
+      <% row.with_cell(text: 'Support user') %>
+      <% row.with_cell(text: 'Candidate viewed') %>
+      <% row.with_cell(text: 'Date') %>
+    <% end %>
+  <% end %>
+
+  <% table.with_body do |body| %>
+    <% @audits.each do |audit| %>
+      <% body.with_row do |row| %>
+        <% row.with_cell(text: audit.user.display_name) %>
+        <% row.with_cell(text: govuk_link_to(audit.auditable.full_name, support_interface_application_form_path(audit.auditable))) %>
+        <% row.with_cell(text: audit.created_at.to_fs(:govuk_date_and_time)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= govuk_pagination(pagy: @pagy) %>
