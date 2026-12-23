@@ -57,7 +57,7 @@ Run the relevant specs and RuboCop on changed files before finishing a task. Do 
 - Do not add new entries to `.rubocop_todo.yml`. Fix the offence instead.
 - Match the style of neighbouring files; keep comments sparse.
 - Use form objects and keep form validations in them. Don't add validations in active record models files for validating form. Use form object validations.
-- Use dfe-wizard gem to build multi-step forms. Look previous implementations of multi-step using dfe-wizard in this app.
+- Use dfe-wizard gem to build multi-step forms. Look at previous implementations of multi-step using dfe-wizard in this app.
 
 ### Testing
 
@@ -80,3 +80,4 @@ Run the relevant specs and RuboCop on changed files before finishing a task. Do 
 
 - Make atomic commits that pass tests and lint. Rebase on `main` rather than merging. Be concise.
 - Use `.github/PULL_REQUEST_TEMPLATE.md`. Update `CHANGELOG.md` for significant user-facing changes, and API release notes for API changes (`docs/development/versioning_vendor_api.md`).
+- Review the documents in the docs folder and suggest changes to keep them in line with other changes you have made in a PR.
