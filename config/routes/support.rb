@@ -90,6 +90,9 @@ namespace :support_interface, path: '/support' do
     get '/previous-teacher-trainings/:previous_teacher_training_id/remove-teacher-training' => 'application_forms/previous_teacher_trainings#remove_teacher_training', as: :application_form_remove_teacher_training_previous_teacher_trainings
     delete '/previous-teacher-trainings/:previous_teacher_training_id/destroy-teacher-training' => 'application_forms/previous_teacher_trainings#destroy_teacher_training', as: :application_form_destroy_teacher_training_previous_teacher_trainings
 
+    get '/safeguarding-declaration' => 'application_forms/safeguarding_issues#show', as: :application_form_safeguarding_issues
+    get 'safeguarding-declaration/interuption' => 'application_forms/safeguarding_issues#interruption', as: :application_form_safeguarding_issues_interruption
+
     resource :one_login_auths, only: %i[edit update], path: '/one-login-auths'
   end
 
@@ -318,6 +321,8 @@ namespace :support_interface, path: '/support' do
     resources :support_users, only: %i[index new create show edit update], path: :support do
       collection do
         get :roles
+        get 'confidential-data-requests' => 'support_users#confidential_data_requests', as: :confidential_data_requests
+        get 'accessing-safeguarding-information' => 'support_users#accessing_safeguarding_information', as: :accessing_safeguarding_information
       end
     end
 

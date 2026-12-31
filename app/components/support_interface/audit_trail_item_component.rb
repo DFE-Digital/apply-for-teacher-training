@@ -44,7 +44,7 @@ module SupportInterface
       interesting_changes = audit.audited_changes.merge(comment_change).compact_blank
 
       interesting_changes.map do |attribute, values|
-        AuditTrailChange.new(attribute:, values:)
+        AuditTrailChange.new(attribute:, values:, audit:)
       end
     end
 
@@ -99,20 +99,28 @@ module SupportInterface
     end
 
     class AuditTrailChange
+      include Rails.application.routes.url_helpers
+      include GovukVisuallyHiddenHelper
+      include GovukLinkHelper
+      include GovukComponentsHelper
+      include GovukListHelper
+
       REDACTED_ATTRIBUTES = %w[
         sex disabilities ethnic_group ethnic_background
         hesa_sex hesa_disabilities hesa_ethnicity
       ].freeze
 
-      attr_reader :values, :attribute
+      attr_reader :values, :attribute, :audit
 
-      def initialize(attribute:, values:)
+      def initialize(attribute:, values:, audit: nil)
         @attribute = attribute
         @values = values
+        @audit = audit
       end
 
       def formatted_values
         return '[REDACTED]' if REDACTED_ATTRIBUTES.include?(@attribute)
+        return safeguarding_issues_values if @attribute == 'safeguarding_issues'
         return values.map { |v| redact_equality_and_diversity_data(v) || 'nil' }.join(' → ') if values.is_a?(Array)
 
         (redact_equality_and_diversity_data(values) || 'nil').to_s
@@ -130,6 +138,29 @@ module SupportInterface
         end
 
         value
+      end
+
+      def safeguarding_issues_values
+        link_href = if audit&.auditable_type == 'ApplicationForm' && audit&.auditable_id.present?
+                      support_interface_application_form_safeguarding_issues_interruption_path(application_form_id: audit.auditable_id)
+                    end
+        if link_href.present? && values.is_a?(String)
+          {
+            type: 'link',
+            link_text: 'View safeguarding declaration',
+            link_href:,
+          }
+        elsif link_href.present?
+          {
+            type: 'link',
+            original: values.first.present? ? '[REDACTED]' : 'nil',
+            link_text: 'View safeguarding declaration',
+            link_href:,
+            join: ' → ',
+          }
+        else
+          '[REDACTED]'
+        end
       end
     end
   end

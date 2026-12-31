@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Viewing provider-provider permissions via support' do
+RSpec.describe 'Viewing provider permissions via support' do
   include DfESignInHelpers
 
   scenario 'Support user views provider permissions via users page' do
