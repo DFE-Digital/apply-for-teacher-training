@@ -5,21 +5,10 @@ on:
     inputs:
       environment:
         required: true
-        default: qa
-        type: choice
-        options:
-          - qa
-          - staging
-          - sandbox
-          - production
+        type: environment
 
 permissions:
   id-token: write
-
-env:
-  SERVICE_NAME: apply
-  SERVICE_SHORT: att
-  TF_VARS_PATH: terraform/aks/workspace_variables
 
 jobs:
   list-backups:
@@ -33,21 +22,11 @@ jobs:
       DEPLOY_ENV: ${{ inputs.environment }}
 
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: azure/login@v3
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - uses: DFE-Digital/github-actions/postgres-tools@master
+      - uses: DFE-Digital/github-actions/postgres-podbased-list-backup@master
         with:
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
           azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          operation: list-backups
-          service-name: ${{ env.SERVICE_NAME }}
-          service-short: ${{ env.SERVICE_SHORT }}
           environment: ${{ env.DEPLOY_ENV }}
-          tf-vars-path: ${{ env.TF_VARS_PATH }}
+          teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          service: ${{ vars.TEAMS_MSG_SERVICE_NAME || github.repository }}
