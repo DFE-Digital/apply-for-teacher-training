@@ -28,6 +28,12 @@ RSpec.describe CandidateInterface::Degrees::CountryForm do
         end
       end
 
+      it 'clears the raw university value' do
+        allow(store).to receive(:read).and_return({ country: 'NG', university_raw: 'Old university' }.to_json)
+
+        expect(country_form.university_raw).to be_nil
+      end
+
       it 'sets country to GB' do
         expect(country_form.country).to eq 'GB'
       end
